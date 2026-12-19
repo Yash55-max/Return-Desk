@@ -44,12 +44,17 @@ async def generate_gemini_content(
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     headers = {"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}
 
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             async with httpx.AsyncClient(timeout=45.0) as client:
                 res = await client.post(endpoint, headers=headers, json=body)
-                if res.status_code in (429, 503) and attempt == 0:
-                    await asyncio.sleep(1.5)
+                if res.status_code in (429, 503) and attempt < 2:
+                    retry_after = res.headers.get("Retry-After")
+                    try:
+                        wait_s = min(10.0, float(retry_after)) if retry_after else (2.0 if attempt == 0 else 5.0)
+                    except ValueError:
+                        wait_s = 2.0 if attempt == 0 else 5.0
+                    await asyncio.sleep(wait_s)
                     continue
                 res.raise_for_status()
                 payload = res.json()
@@ -59,9 +64,16 @@ async def generate_gemini_content(
                 out_parts = (candidates[0].get("content") or {}).get("parts") or []
                 text = "".join(p.get("text", "") for p in out_parts).strip()
                 return text or None
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            if status in (429, 503) and attempt < 2:
+                await asyncio.sleep(2.0 if attempt == 0 else 5.0)
+                continue
+            print(f"[Gemini fallback] HTTPStatusError({status})")
+            return None
         except Exception as exc:
-            if attempt == 0:
-                await asyncio.sleep(1.0)
+            if attempt < 2:
+                await asyncio.sleep(1.5 if attempt == 0 else 3.0)
                 continue
             print(f"[Gemini fallback] {type(exc).__name__}")
             return None

@@ -3,22 +3,78 @@ import base64
 import hashlib
 import hmac
 import json
+import re
+import secrets
 import time
 from typing import Optional
 from app.config import SESSION_SECRET
-from app.models import ReturnCase, SessionUser, UserRole
+from app.models import (
+    CustomerRegisterPayload,
+    RetailerRegisterPayload,
+    ReturnCase,
+    SessionUser,
+    UserRole,
+)
 
 SESSION_COOKIE_NAME = "returndesk_session"
 
-_DEMO_ACCOUNTS: list[dict] = [
+DEMO_ACCOUNTS: list[dict] = [
     {"id": "usr-cust-201", "email": "maya.chen@example.com", "password": "customer123", "name": "Maya Chen", "role": "customer", "customerId": "CUST-201"},
     {"id": "usr-cust-202", "email": "devon.b@example.com", "password": "customer123", "name": "Devon Brooks", "role": "customer", "customerId": "CUST-202"},
     {"id": "usr-cust-203", "email": "priya.nair@example.com", "password": "customer123", "name": "Priya Nair", "role": "customer", "customerId": "CUST-203"},
     {"id": "usr-cust-204", "email": "luis.ortega@example.com", "password": "customer123", "name": "Luis Ortega", "role": "customer", "customerId": "CUST-204"},
     {"id": "usr-cust-205", "email": "tyler.grant@example.com", "password": "customer123", "name": "Tyler Grant", "role": "customer", "customerId": "CUST-205"},
-    {"id": "usr-ret-01", "email": "ops@returndesk.local", "password": "retailer123", "name": "Jordan Patel", "role": "retailer", "title": "Bay Lead · Desk 04"},
-    {"id": "usr-ret-02", "email": "lp@returndesk.local", "password": "retailer123", "name": "Hannah Brooks", "role": "retailer", "title": "Loss Prevention Analyst"},
+    {"id": "usr-ret-00", "email": "admin@returndesk.local", "password": "admin123", "name": "Ananya Rao", "role": "retailer", "title": "Super Admin · Platform Owner", "isSuperAdmin": True},
+    {"id": "usr-ret-01", "email": "ops@returndesk.local", "password": "retailer123", "name": "Jordan Patel", "role": "retailer", "title": "Bay Lead · Desk 04", "isSuperAdmin": False},
+    {"id": "usr-ret-02", "email": "lp@returndesk.local", "password": "retailer123", "name": "Hannah Brooks", "role": "retailer", "title": "Loss Prevention Analyst", "isSuperAdmin": False},
 ]
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_GSTIN_RE = re.compile(r"^[0-9A-Z]{15}$")
+
+
+class DuplicateEmailError(Exception):
+    pass
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    dk = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=16384, r=8, p=1, dklen=32)
+    return f"scrypt${salt.hex()}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        scheme, salt_hex, dk_hex = stored_hash.split("$", 2)
+        if scheme != "scrypt":
+            return False
+        salt = bytes.fromhex(salt_hex)
+        expected = bytes.fromhex(dk_hex)
+        computed = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=16384, r=8, p=1, dklen=len(expected))
+        return hmac.compare_digest(computed, expected)
+    except Exception:
+        return False
+
+
+def _row_to_session_user(row: dict) -> SessionUser:
+    return SessionUser(
+        id=row["id"],
+        email=row["email"],
+        name=row["name"],
+        role=row["role"],
+        isSuperAdmin=bool(row.get("is_super_admin", False)),
+        customerId=row.get("customer_id"),
+        title=row.get("title"),
+        phone=row.get("phone"),
+        address=row.get("address"),
+        city=row.get("city"),
+        state=row.get("state"),
+        pincode=row.get("pincode"),
+        businessName=row.get("business_name"),
+        gstin=row.get("gstin"),
+        storeAddress=row.get("store_address"),
+        supportEmail=row.get("support_email"),
+    )
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -62,20 +118,102 @@ def verify_session_token(token: Optional[str]) -> Optional[SessionUser]:
         return None
 
 
-def authenticate_user(email: str, password: str, required_role: UserRole) -> Optional[SessionUser]:
+def _validate_email(email: str) -> str:
     normalized = email.strip().lower()
-    for acc in _DEMO_ACCOUNTS:
-        if acc["email"] == normalized and acc["role"] == required_role:
-            if hmac.compare_digest(acc["password"], password):
-                return SessionUser(
-                    id=acc["id"],
-                    email=acc["email"],
-                    name=acc["name"],
-                    role=acc["role"],
-                    customerId=acc.get("customerId"),
-                    title=acc.get("title"),
-                )
-    return None
+    if not _EMAIL_RE.match(normalized):
+        raise ValueError("Please enter a valid email address.")
+    return normalized
+
+
+def _require_text(value: str, label: str, min_length: int) -> str:
+    cleaned = value.strip()
+    if len(cleaned) < min_length:
+        raise ValueError(f"{label} must be at least {min_length} characters.")
+    return cleaned
+
+
+def authenticate_user(email: str, password: str, required_role: UserRole) -> Optional[SessionUser]:
+    from app.services.db import get_user_row_by_email
+
+    normalized = email.strip().lower()
+    row = get_user_row_by_email(normalized)
+    if not row or row["role"] != required_role:
+        return None
+    if not verify_password(password, row["password_hash"]):
+        return None
+    return _row_to_session_user(row)
+
+
+def register_customer(payload: CustomerRegisterPayload) -> SessionUser:
+    from psycopg.errors import UniqueViolation
+    from app.services.db import get_user_row_by_email, insert_customer_user
+
+    email = _validate_email(payload.email)
+    name = _require_text(payload.name, "Full name", 2)
+    phone = _require_text(payload.phone, "Phone number", 7)
+    address = _require_text(payload.address, "Address", 5)
+    city = _require_text(payload.city, "City", 2)
+    state = _require_text(payload.state, "State", 2)
+    pincode = _require_text(payload.pincode, "PIN / Postal code", 4)
+    if get_user_row_by_email(email):
+        raise DuplicateEmailError("An account with this email already exists.")
+    try:
+        row = insert_customer_user(
+            email=email,
+            password_hash=hash_password(payload.password),
+            name=name,
+            phone=phone,
+            address=address,
+            city=city,
+            state=state,
+            pincode=pincode,
+        )
+    except UniqueViolation as exc:
+        raise DuplicateEmailError("An account with this email already exists.") from exc
+    return _row_to_session_user(row)
+
+
+def register_retailer(payload: RetailerRegisterPayload) -> SessionUser:
+    from psycopg.errors import UniqueViolation
+    from app.services.db import get_user_row_by_email, insert_retailer_user
+
+    email = _validate_email(payload.email)
+    name = _require_text(payload.name, "Primary contact name", 2)
+    phone = _require_text(payload.phone, "Phone number", 7)
+    business_name = _require_text(payload.businessName, "Business / Store name", 2)
+    title = _require_text(payload.title, "Role / Job title", 2)
+    store_address = _require_text(payload.storeAddress, "Store / Warehouse address", 5)
+    city = _require_text(payload.city, "City", 2)
+    state = _require_text(payload.state, "State", 2)
+    pincode = _require_text(payload.pincode, "PIN / Postal code", 4)
+    support_email = None
+    if payload.supportEmail and payload.supportEmail.strip():
+        support_email = _validate_email(payload.supportEmail)
+
+    gstin = payload.gstin.strip().upper() if payload.gstin and payload.gstin.strip() else None
+    if gstin and not _GSTIN_RE.match(gstin):
+        raise ValueError("GSTIN must be 15 alphanumeric characters.")
+
+    if get_user_row_by_email(email):
+        raise DuplicateEmailError("An account with this email already exists.")
+    try:
+        row = insert_retailer_user(
+            email=email,
+            password_hash=hash_password(payload.password),
+            name=name,
+            phone=phone,
+            business_name=business_name,
+            title=title,
+            gstin=gstin,
+            store_address=store_address,
+            city=city,
+            state=state,
+            pincode=pincode,
+            support_email=support_email,
+        )
+    except UniqueViolation as exc:
+        raise DuplicateEmailError("An account with this email already exists.") from exc
+    return _row_to_session_user(row)
 
 
 def to_customer_summary(c: ReturnCase) -> dict:
@@ -116,4 +254,6 @@ def to_customer_summary(c: ReturnCase) -> dict:
         "grievanceResolveDays": c.eligibility.grievanceResolveDays,
         "policySources": [src.model_dump() for src in c.eligibility.policySources],
         "invoiceVerification": c.invoiceVerification.model_dump() if c.invoiceVerification else None,
+        "staffNote": c.staffDecision.note if c.staffDecision else None,
+        "staffDecidedAt": c.staffDecision.decidedAt if c.staffDecision else None,
     }

@@ -1,5 +1,9 @@
 import { cookies } from "next/headers";
-import type { CustomerReturnSummary, SessionUser } from "@backend/services/auth";
+import type {
+  CustomerNotification,
+  CustomerReturnSummary,
+  SessionUser,
+} from "@backend/services/auth";
 import type { Order, ReturnCase } from "@backend/types";
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://127.0.0.1:8000";
@@ -47,4 +51,11 @@ export async function getServerRetailerCases(): Promise<ReturnCase[]> {
 export async function getServerCaseById(id: string): Promise<ReturnCase | null> {
   const { data } = await fetchBackend<ReturnCase>(`/api/returns/${encodeURIComponent(id)}`);
   return data;
+}
+
+export async function getServerCustomerNotifications(): Promise<CustomerNotification[]> {
+  const { data } = await fetchBackend<{ notifications: CustomerNotification[]; unreadCount: number }>(
+    "/api/notifications"
+  );
+  return data?.notifications || [];
 }

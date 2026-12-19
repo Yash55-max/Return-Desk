@@ -17,70 +17,104 @@ Staff can approve or override from a dashboard.
 
 ## 1. Ground rules for the coding agent
 
-1. **Single Next.js app (App Router, TypeScript).** Backend = Next.js route handlers. No separate server.
-2. **No auth, no real database.** Use an in-memory store seeded from JSON (see `lib/db.ts`).
-3. **Rules for policy, statistics for fraud, LLM for vision + explanation.** Do not use an LLM where a rule works.
-4. **Every AI call must have a deterministic fallback** (canned response keyed by seed case) so the demo never dies on a network or API error.
-5. **Build vertically:** get one case flowing end to end by minute 30, then polish.
-6. **Do not** train models, add Docker, write tests, or add features not listed here.
-7. Keep files small. Prefer clarity over abstraction. Comment only the non-obvious.
-8. After each milestone, run `npm run dev` and verify in the browser before continuing.
+1. **Separated Next.js frontend + Python FastAPI backend.** `app/` and `frontend/` serve the UI and proxy `/api/*` via `next.config.ts` rewrites to FastAPI in `backend/app/` (single source of truth for API, auth, AI, and verification).
+2. **Role-separated cookie auth + PostgreSQL 18 database.** HMAC-SHA256 signed HttpOnly cookies (`returndesk_session`) enforce separate **Customer** (`/customer/login`, `/customer`) and **Retailer** (`/retailer/login`, `/retailer`, `/retailer/cases/[id]`) portals. Backend persists all records in PostgreSQL (`DATABASE_URL`, via `psycopg` + `psycopg-pool`), auto-creating schema and idempotently seeding `retailer_orders`, `policies`, `policy_references`, and `statutory_config` on startup (`return_cases` starts empty — zero demo customer history).
+3. **Invoice-first verification + rules for policy + math for fraud + LLM for vision & explanation.** Every return must upload a purchase invoice (`PDF`, `PNG`, `JPG`, or `TXT`) verified against the retailer DB before any downstream stage runs. Do not use an LLM where a deterministic rule works.
+4. **Every AI call must have a deterministic fallback** so the app never dies on a network or API error.
+5. **Keep files small.** Prefer clarity over abstraction. Comment only the non-obvious.
+6. Verify builds (`npx tsc --noEmit && npm run build`) and live flows in the browser after changes.
 
-## 2. Stack
+## 2. Stack (actual tech stack used)
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 14+ (App Router), TypeScript |
-| UI | Tailwind CSS + shadcn/ui (or plain Tailwind), lucide-react icons |
-| AI (vision + report) | Anthropic SDK (`@anthropic-ai/sdk`), model from `ANTHROPIC_MODEL` env var (default `claude-sonnet-5-5`) |
-| Image hashing | `sharp` (dHash, perceptual duplicate detection) |
-| State | In-memory store on `globalThis` (survives hot reload) |
-| Charts (optional) | `recharts` for the risk gauge / stats |
+| Frontend framework | Next.js 15 (App Router, `next@^15.1.0`), React 19 (`react@^19.0.0`), TypeScript (`typescript@^5.7.2`) |
+| Styling & theme | Tailwind CSS v4 (`tailwindcss@^4.0.0`, `@tailwindcss/postcss`), CSS variable light/dark theme (`@custom-variant dark`), `Public Sans` + `JetBrains Mono` (`next/font/google`) |
+| Icons & charts | `lucide-react@^0.468.0`, `recharts@^2.15.0` (net-value recovery bar chart) |
+| Backend framework | Python 3 + FastAPI (`fastapi>=0.115.0`), Uvicorn (`uvicorn[standard]>=0.32.0`), Pydantic v2 (`pydantic>=2.9.0`) |
+| API proxy | Next.js `rewrites()` forwarding `/api/:path*` → `BACKEND_URL` (default `http://127.0.0.1:8000`) |
+| AI (invoice OCR, vision & report) | Google Gemini REST API (`gemini-2.5-flash` via `httpx>=0.27.0` with `x-goog-api-key` header and automatic fallback; `@google/genai@^1.0.0` also present in Node deps) |
+| Invoice parsing | `pypdf>=5.0.0` (PDF text extraction) + Gemini Vision OCR for image/scanned invoices |
+| Image hashing | `Pillow>=11.0.0` (64-bit perceptual dHash, Hamming distance threshold `8`) in Python backend (`sharp@^0.33.5` also in Node deps from initial setup) |
+| Auth & sessions | HMAC-SHA256 signed HttpOnly cookies (`returndesk_session`) using Python stdlib `hmac`/`hashlib` |
+| Config & validation | `python-dotenv>=1.0.0` (loads root `.env.local`), Pydantic v2 models (`backend/app/models.py`), `zod@^3.24.1` on shared TS types/legacy layer |
+| Database | PostgreSQL 18 (`psycopg[binary]>=3.2.0`, `psycopg-pool>=3.2.0`) — auto-migrated & seeded on FastAPI boot; local cluster at `~/.local/share/returndesk-pg` on `127.0.0.1:5433` |
+| State & policy data | `retailer_orders`, `policies`, `policy_references`, `statutory_config`, `return_cases`, `return_history` tables (zero demo customer history; Amazon India, Flipkart, and Consumer Protection (E-Commerce) Rules, 2020) |
+| Quality & verification | `eslint@^9.17.0` + `eslint-config-next`, `impeccable detect`, `agent-browser` |
 
-Setup:
+Setup & run (two terminals):
 
 ```bash
-npx create-next-app@latest smart-returns --ts --tailwind --app --eslint --no-src-dir --import-alias "@/*"
-cd smart-returns
-npm i @anthropic-ai/sdk sharp lucide-react zod
+# 1. Python FastAPI backend (port 8000)
+uv venv backend/.venv
+uv pip install --python backend/.venv/bin/python -r backend/requirements.txt
+backend/.venv/bin/uvicorn app.main:app --app-dir backend --reload --port 8000
+
+# 2. Next.js frontend (port 3000)
+npm install
+npm run dev
 ```
 
 `.env.local`:
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...
-ANTHROPIC_MODEL=claude-sonnet-5-5
-USE_MOCK_AI=false   # set true to force canned AI responses (demo safety net)
+DATABASE_URL=postgresql://returndesk:<password>@127.0.0.1:5433/returndesk
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-2.5-flash
+USE_MOCK_AI=false        # set true to force deterministic offline responses
+BACKEND_URL=http://127.0.0.1:8000
+SESSION_SECRET=...       # optional; random secret generated per boot if unset
 ```
 
 ## 3. Repo structure
 
 ```
-app/
-  page.tsx                    # Landing + links to portal / dashboard
-  return/page.tsx             # Customer return portal (form + upload)
-  dashboard/page.tsx          # Staff dashboard (case list)
-  dashboard/[id]/page.tsx     # Case detail: pipeline timeline + report + approve/override
-  api/returns/route.ts        # POST: run full pipeline; GET: list cases
-  api/returns/[id]/route.ts   # GET case; PATCH staff decision
-lib/
-  types.ts                    # All shared types (section 4)
-  db.ts                       # In-memory store + seed loading
-  pipeline.ts                 # Orchestrator: runs the 5 agents in order
-  agents/
-    intake.ts                 # Validate + normalise + order lookup
-    eligibility.ts            # Rule engine
-    damage.ts                 # Vision LLM damage analysis
-    fraud.ts                  # Rules + scoring + image hashing
-    decision.ts               # Net-value calculator + LLM report
-  ai.ts                       # Anthropic client wrapper + mock fallback
-  hash.ts                     # dHash + hamming distance
-data/
-  orders.json                 # Seed orders (customers, products, dates, serials)
-  policies.json               # Return/warranty rules per category
-  history.json                # Past returns (for fraud patterns + known image hashes)
-  mock-responses.json         # Canned AI outputs per demo scenario
-public/demo/                  # 4-5 demo product images (genuine, damaged, duplicate, stock)
+app/                          # Next.js App Router entrypoints (proxies /api/* to FastAPI)
+  layout.tsx                  # Fonts, anti-flash theme init script, TopNav
+  page.tsx                    # Dual-portal launcher (Customer vs Retailer)
+  customer/
+    login/page.tsx            # Customer sign-in page
+    page.tsx                  # Invoice-driven customer return portal & request history
+  retailer/
+    login/page.tsx            # Retailer staff sign-in page
+    page.tsx                  # Staff triage queue (KPI strip, filter tabs, table)
+    cases/[id]/page.tsx       # Case dossier: photo, dHash, policy checks, report, actions
+  return/page.tsx             # Redirect -> /customer
+  dashboard/page.tsx          # Redirect -> /retailer
+  dashboard/[id]/page.tsx     # Redirect -> /retailer/cases/[id]
+frontend/                     # UI layer (@frontend/*)
+  components/                 # top-nav, theme-toggle, login-card, customer-portal, dashboard-client, case-detail-client, net-value-chart, markdown-report, status-badges
+  lib/                        # api-server.ts, format.ts, scenarios.ts
+  styles/globals.css          # Light & dark mode tokens (Tailwind v4)
+backend/                      # Python FastAPI backend (@backend/* for shared TS types)
+  requirements.txt
+  app/
+    main.py                   # FastAPI routes: /api/health, /api/auth/*, /api/invoices/verify, /api/returns/*, /api/status
+    config.py                 # Env config loader (.env.local)
+    models.py                 # Pydantic v2 schemas
+    agents/
+      intake.py               # Normalise request + compute dHash
+      eligibility.py          # Amazon India, Flipkart & E-Commerce Rules 2020 rule engine
+      damage.py               # Gemini Vision damage + product-vs-invoice check
+      fraud.py                # Weighted fraud scoring + dHash duplicate & wrong-product flags
+      decision.py             # Net-value calculator + Gemini markdown staff report
+    services/
+      invoice_verifier.py     # PDF/image/TXT invoice extraction & retailer DB verification gate
+      ai.py                   # Gemini REST client (x-goog-api-key header + retry/fallback)
+      auth.py                 # HMAC cookie auth & customer-safe projection
+      db.py                   # In-memory store (empty case history + retailer invoice DB)
+      hash.py                 # Pillow 64-bit dHash + Hamming distance
+      pipeline.py             # Orchestrator: invoice gate -> 5 stages
+  data/
+    orders.json               # Retailer authorized invoice lookup DB (9 real GST invoices)
+    policies.json             # Category return/warranty/DOA/statutory rules
+    policy_references.json    # Authoritative policy & regulatory reference links
+    history.json              # Past return records (empty by default)
+    mock-responses.json       # Deterministic AI fallback outputs
+  types.ts                    # Shared TypeScript contracts for frontend
+docs/
+  POLICY_REFERENCES.md        # Amazon India, Flipkart & E-Commerce Rules 2020 documentation
+public/demo/                  # Sample product photos & generated invoice PNGs
 ```
 
 ## 4. Data contracts (`lib/types.ts`)

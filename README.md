@@ -21,6 +21,11 @@ public/demo/            # Sample product photos & matching/mismatched invoice PN
 
 ## Quick start (two terminals)
 
+### 0. Ensure PostgreSQL is running (local cluster on port 5433)
+```bash
+/usr/lib/postgresql/18/bin/pg_ctl -D ~/.local/share/returndesk-pg -l ~/.local/share/returndesk-pg/postgres.log start
+```
+
 ### 1. Start the Python FastAPI backend
 ```bash
 uv venv backend/.venv
@@ -41,6 +46,7 @@ Open `http://localhost:3000`:
 
 ## Environment variables (`.env.local`)
 
+- `DATABASE_URL` — PostgreSQL connection URI (configured for `postgresql://returndesk:...@127.0.0.1:5433/returndesk`).
 - `GEMINI_API_KEY` — Google Gemini API key for live invoice OCR, damage vision inspection, and staff reports.
 - `GEMINI_MODEL` — defaults to `gemini-2.5-flash`.
 - `USE_MOCK_AI` — set to `true` to force deterministic offline responses.

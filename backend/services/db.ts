@@ -281,13 +281,15 @@ export function updateCaseDecision(
 }
 
 export function getMockDamage(
-  key: "A" | "B" | "C" | "D" | "E" | "default"
+  key: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "default"
 ): Omit<DamageResult, "source"> {
   const map = mockResponses.damage as Record<string, Omit<DamageResult, "source">>;
   return map[key] || map.default;
 }
 
-export function getMockReport(key: "A" | "B" | "C" | "D" | "E"): string | null {
+export function getMockReport(
+  key: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J"
+): string | null {
   const map = mockResponses.reports as Record<string, string>;
   return map[key] || null;
 }

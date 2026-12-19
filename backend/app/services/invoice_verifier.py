@@ -1,6 +1,6 @@
 from __future__ import annotations
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
 import json
 import re
@@ -23,6 +23,9 @@ Read the attached invoice (image or PDF) and extract ONLY strict JSON matching:
   "customerName": string | null,
   "serial": string | null,
   "product": string | null,
+  "subtotal": number | null,
+  "gstAmount": number | null,
+  "gstRate": number | null,
   "totalAmount": number | null,
   "currency": "INR" | "USD",
   "purchaseDate": string | null
@@ -33,6 +36,102 @@ Rules:
 - For serial, extract either Serial no. or IMEI.
 - Output purchaseDate as YYYY-MM-DD when readable.
 - Output strict JSON only."""
+
+_TAMPER_EDITORS = (
+    "photoshop",
+    "canva",
+    "illustrator",
+    "gimp",
+    "inkscape",
+    "libreoffice",
+    "microsoft word",
+    "ilovepdf",
+    "sejda",
+    "pdfescape",
+    "foxit phantom",
+    "acrobat pro",
+    "snapseed",
+    "picsart",
+)
+
+
+def _parse_pdf_date(raw: Optional[str]) -> Optional[datetime]:
+    if not raw:
+        return None
+    m = re.search(r"(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?", str(raw))
+    if not m:
+        return None
+    try:
+        year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        hour = int(m.group(4) or 0)
+        minute = int(m.group(5) or 0)
+        second = int(m.group(6) or 0)
+        return datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def detect_invoice_tampering(
+    extracted: ExtractedInvoiceData,
+    order: Order,
+    now: Optional[datetime] = None,
+) -> list[str]:
+    flags: list[str] = []
+    now_utc = now or datetime.now(timezone.utc)
+
+    # 1. GST / subtotal arithmetic check
+    if extracted.totalAmount is not None:
+        if extracted.totalAmount <= 0:
+            flags.append(f"Invoice total ({extracted.totalAmount}) is zero or negative.")
+        if extracted.subtotal is not None and extracted.gstAmount is not None:
+            expected_total = float(extracted.subtotal) + float(extracted.gstAmount)
+            if abs(expected_total - float(extracted.totalAmount)) > 1.0:
+                flags.append(
+                    f"GST arithmetic mismatch: subtotal ({extracted.subtotal:,.2f}) + GST ({extracted.gstAmount:,.2f}) = {expected_total:,.2f}, but total shows {extracted.totalAmount:,.2f}."
+                )
+        elif extracted.subtotal is not None and extracted.gstRate is not None:
+            rate = float(extracted.gstRate)
+            rate_frac = rate / 100.0 if rate > 1.0 else rate
+            expected_total = float(extracted.subtotal) * (1.0 + rate_frac)
+            if abs(expected_total - float(extracted.totalAmount)) > 1.5:
+                flags.append(
+                    f"GST rate arithmetic mismatch: subtotal ({extracted.subtotal:,.2f}) at {round(rate_frac * 100, 1)}% GST = {expected_total:,.2f}, but total shows {extracted.totalAmount:,.2f}."
+                )
+
+    # 2. PDF metadata editor & post-creation modification check
+    meta_text = " ".join(
+        str(x) for x in (extracted.pdfProducer, extracted.pdfCreator) if x
+    ).lower()
+    for editor in _TAMPER_EDITORS:
+        if editor in meta_text:
+            flags.append(
+                f"PDF metadata indicates editing software ({extracted.pdfProducer or extracted.pdfCreator})."
+            )
+            break
+
+    created_dt = _parse_pdf_date(extracted.pdfCreatedAt)
+    modified_dt = _parse_pdf_date(extracted.pdfModifiedAt)
+    if created_dt and modified_dt and (modified_dt - created_dt) > timedelta(days=1):
+        flags.append(
+            f"PDF modified ({modified_dt.strftime('%Y-%m-%d')}) after original creation ({created_dt.strftime('%Y-%m-%d')})."
+        )
+
+    # 3. Purchase/invoice date after delivery date or in the future
+    if extracted.purchaseDate:
+        try:
+            pur_dt = datetime.strptime(extracted.purchaseDate[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            if pur_dt.date() > (now_utc.date() + timedelta(days=1)):
+                flags.append(f"Invoice date ({extracted.purchaseDate}) is in the future.")
+            if order.deliveryDate:
+                del_dt = datetime.strptime(order.deliveryDate[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                if pur_dt.date() > del_dt.date():
+                    flags.append(
+                        f"Invoice date ({extracted.purchaseDate}) is after order delivery date ({order.deliveryDate})."
+                    )
+        except ValueError:
+            pass
+
+    return flags
 
 
 def _extract_json(raw: str) -> dict:
@@ -71,8 +170,9 @@ def _parse_date(text: str) -> Optional[str]:
 
 
 def _parse_text_fields(text: str) -> ExtractedInvoiceData:
-    inv_match = re.search(r"(INV-\d{4}-\d+(?:-\d+)?)", text, re.IGNORECASE)
-    ord_match = re.search(r"(ORD-\d+)", text, re.IGNORECASE)
+    # Support both INV-YYYY-NNNN(-NN) and short dataset IDs like INV-001
+    inv_match = re.search(r"\b(INV-(?:\d{4}-)?\d+(?:-\d+)?)\b", text, re.IGNORECASE)
+    ord_match = re.search(r"\b(ORD-\d+)\b", text, re.IGNORECASE)
     sn_match = re.search(r"(?:Serial\s*no\.?|IMEI)\s*:\s*([A-Z0-9-]+)", text, re.IGNORECASE)
 
     # Support Indian ₹ totals (e.g. ₹11,50,000.00) and USD $ totals
@@ -89,6 +189,23 @@ def _parse_text_fields(text: str) -> ExtractedInvoiceData:
             re.IGNORECASE,
         )
     amount = float(total_match.group(1).replace(",", "")) if total_match else None
+
+    subtotal_match = re.search(
+        r"\bSub\s*-?\s*total\s*[:₹$]?\s*(?:₹|\$|Rs\.?)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)",
+        text,
+        re.IGNORECASE,
+    )
+    subtotal = float(subtotal_match.group(1).replace(",", "")) if subtotal_match else None
+
+    gst_match = re.search(
+        r"\b(?:GST|CGST\s*\+\s*SGST|Tax)(?:\s*\(\s*\d+(?:\.\d+)?%\s*\))?\s*[:₹$]?\s*(?:₹|\$|Rs\.?)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)",
+        text,
+        re.IGNORECASE,
+    )
+    gst_amount = float(gst_match.group(1).replace(",", "")) if gst_match else None
+
+    gst_rate_match = re.search(r"\bGST\s*\(\s*(\d+(?:\.\d+)?)\s*%\s*\)", text, re.IGNORECASE)
+    gst_rate = float(gst_rate_match.group(1)) / 100.0 if gst_rate_match else None
 
     # Extract product name from GST table row or line after "Phone: ..."
     product: Optional[str] = None
@@ -109,6 +226,9 @@ def _parse_text_fields(text: str) -> ExtractedInvoiceData:
         orderId=(ord_match.group(1).upper() if ord_match else (inv_match.group(1).upper() if inv_match else None)),
         serial=sn_match.group(1).upper() if sn_match else None,
         product=product,
+        subtotal=subtotal,
+        gstAmount=gst_amount,
+        gstRate=gst_rate,
         totalAmount=amount,
         currency=currency,
         customerName=customer_name,
@@ -131,13 +251,20 @@ async def extract_invoice_data(
         text = base64.b64decode(b64_data).decode("utf-8", errors="ignore")
         return _parse_text_fields(text), "pdf_text"
 
-    # 2. PDF: extract text deterministically with pypdf
+    # 2. PDF: extract text & metadata deterministically with pypdf
     if mime_type == "application/pdf":
         try:
             reader = PdfReader(BytesIO(base64.b64decode(b64_data)))
+            meta = reader.metadata or {}
+            pdf_meta = {
+                "pdfProducer": str(meta.get("/Producer")) if meta.get("/Producer") else None,
+                "pdfCreator": str(meta.get("/Creator")) if meta.get("/Creator") else None,
+                "pdfCreatedAt": str(meta.get("/CreationDate")) if meta.get("/CreationDate") else None,
+                "pdfModifiedAt": str(meta.get("/ModDate")) if meta.get("/ModDate") else None,
+            }
             pdf_text = "\n".join((page.extract_text() or "") for page in reader.pages).strip()
             if len(pdf_text) > 20:
-                extracted = _parse_text_fields(pdf_text)
+                extracted = _parse_text_fields(pdf_text).model_copy(update=pdf_meta)
                 if extracted.invoiceNumber and extracted.totalAmount is not None:
                     return extracted, "pdf_text"
         except Exception:
@@ -199,15 +326,16 @@ def verify_extracted_against_order(
     )
 
     # 3. Serial / IMEI (required when recorded on retailer order)
-    sn_ok = _norm(extracted.serial) == _norm(order.serial)
+    sn_required = bool(order.serial and order.serial.strip())
+    sn_ok = (not sn_required) or (_norm(extracted.serial) == _norm(order.serial))
     checks.append(
         InvoiceFieldCheck(
             field="serial",
             label="Serial / IMEI",
-            expected=order.serial,
+            expected=order.serial or "Not recorded",
             extracted=extracted.serial,
             matched=sn_ok,
-            required=True,
+            required=sn_required,
         )
     )
 
@@ -240,6 +368,7 @@ def verify_extracted_against_order(
                 )
             )
 
+    tamper_flags = detect_invoice_tampering(extracted, order)
     verified = all(c.matched for c in checks if c.required)
     failed = [c.label for c in checks if not c.matched]
     summary = (
@@ -247,6 +376,8 @@ def verify_extracted_against_order(
         if verified
         else f"Invoice verification failed for {order.invoiceNumber}. Mismatched: {', '.join(failed)}."
     )
+    if verified and tamper_flags:
+        summary += f" Tamper alerts ({len(tamper_flags)}): {tamper_flags[0]}"
     return InvoiceVerificationResult(
         verified=verified,
         source=source,  # type: ignore[arg-type]
@@ -254,6 +385,7 @@ def verify_extracted_against_order(
         summary=summary,
         extracted=extracted,
         checks=checks,
+        tamperFlags=tamper_flags,
     )
 
 

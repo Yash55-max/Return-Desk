@@ -34,7 +34,7 @@ function extractJsonObject(raw: string): string {
   return cleaned;
 }
 
-function inferScenarioKey(req: ReturnRequest): "A" | "B" | "C" | "D" | "E" | "default" {
+function inferScenarioKey(req: ReturnRequest): "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "default" {
   if (req.demoScenario) return req.demoScenario;
   if (req.orderId === "ORD-1041") return "A";
   if (req.orderId === "ORD-1042") return "B";

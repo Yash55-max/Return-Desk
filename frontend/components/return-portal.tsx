@@ -52,7 +52,7 @@ export function ReturnPortal({ orders }: { orders: Order[] }) {
   const [reason, setReason] = useState<ReturnReason>("damaged");
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<string[]>([]);
-  const [activeScenario, setActiveScenario] = useState<"A" | "B" | "C" | "D" | "E" | undefined>(undefined);
+  const [activeScenario, setActiveScenario] = useState<"A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | undefined>(undefined);
   const [loadingScenario, setLoadingScenario] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
@@ -73,7 +73,7 @@ export function ReturnPortal({ orders }: { orders: Order[] }) {
     }
   };
 
-  const loadScenario = useCallback(async (key: "A" | "B" | "C" | "D" | "E") => {
+  const loadScenario = useCallback(async (key: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J") => {
     const scenario = DEMO_SCENARIOS.find((s) => s.key === key);
     if (!scenario) return;
     setError(null);

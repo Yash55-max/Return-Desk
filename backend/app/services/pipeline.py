@@ -1,12 +1,21 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 import time
+from typing import Optional
 from app.agents.damage import run_damage_inspection
 from app.agents.decision import run_decision
 from app.agents.eligibility import run_eligibility
 from app.agents.fraud import run_fraud_detection
 from app.agents.intake import run_intake
-from app.models import InvoiceVerificationResult, ReturnCase, ReturnRequest, StageTiming
+from app.config import get_channel_mode
+from app.models import (
+    ChannelSyncInfo,
+    InvoiceVerificationResult,
+    Order,
+    ReturnCase,
+    ReturnRequest,
+    StageTiming,
+)
 from app.services.db import allocate_case_id, save_case
 from app.services.invoice_verifier import verify_uploaded_invoice_and_resolve_order
 
@@ -17,51 +26,80 @@ class InvoiceVerificationError(Exception):
         self.result = result
 
 
-async def run_pipeline(req: ReturnRequest) -> ReturnCase:
+async def run_pipeline(
+    req: ReturnRequest,
+    verified_order: Optional[Order] = None,
+) -> ReturnCase:
     timings: list[StageTiming] = []
+    order: Optional[Order] = verified_order
+    invoice_result: Optional[InvoiceVerificationResult] = None
 
-    if not req.invoiceDataUrl:
-        raise InvoiceVerificationError(
-            InvoiceVerificationResult(
-                verified=False,
-                source="mock_fallback",
-                fileName=req.invoiceFileName,
-                summary="Upload your purchase invoice (PDF, PNG, JPG, or TXT) to verify your order.",
-                extracted={},
-                checks=[],
+    if verified_order is not None:
+        order = verified_order
+        timings.append(
+            StageTiming(
+                stage="invoice",
+                label="Channel Sync",
+                durationMs=0,
+                outcome=f"{req.channel.title()} · {order.invoiceNumber}",
             )
         )
+    else:
+        if not req.invoiceDataUrl:
+            raise InvoiceVerificationError(
+                InvoiceVerificationResult(
+                    verified=False,
+                    source="mock_fallback",
+                    fileName=req.invoiceFileName,
+                    summary="Upload your purchase invoice (PDF, PNG, JPG, or TXT) to verify your order.",
+                    extracted={},
+                    checks=[],
+                )
+            )
 
-    # Gate 0: Extract data FROM the uploaded invoice & verify against Retailer Sales DB
-    t_inv = time.perf_counter()
-    order, invoice_result = await verify_uploaded_invoice_and_resolve_order(
-        invoice_data_url=req.invoiceDataUrl,
-        invoice_file_name=req.invoiceFileName,
-        submitted_order_id=req.orderId,
-        submitted_invoice_number=req.invoiceNumber,
-    )
-    timings.append(
-        StageTiming(
-            stage="invoice",
-            label="Invoice Match",
-            durationMs=int((time.perf_counter() - t_inv) * 1000),
-            outcome=f"Verified · {order.invoiceNumber}" if (order and invoice_result.verified) else "Verification failed",
+        # Gate 0: Extract data FROM the uploaded invoice & verify against Retailer Sales DB
+        t_inv = time.perf_counter()
+        order, invoice_result = await verify_uploaded_invoice_and_resolve_order(
+            invoice_data_url=req.invoiceDataUrl,
+            invoice_file_name=req.invoiceFileName,
+            submitted_order_id=req.orderId,
+            submitted_invoice_number=req.invoiceNumber,
         )
-    )
-    if not order or not invoice_result.verified:
-        raise InvoiceVerificationError(invoice_result)
+        timings.append(
+            StageTiming(
+                stage="invoice",
+                label="Invoice Match",
+                durationMs=int((time.perf_counter() - t_inv) * 1000),
+                outcome=f"Verified · {order.invoiceNumber}" if (order and invoice_result.verified) else "Verification failed",
+            )
+        )
+        if not order or not invoice_result.verified:
+            raise InvoiceVerificationError(invoice_result)
 
-    # Populate request orderId, invoiceNumber, and real customer name from verified invoice/order
+    # Preserve any caller-supplied orderId/invoiceNumber mismatch for fraud scoring
+    submitted_order_mismatch = bool(
+        req.orderId
+        and req.orderId.strip().upper()
+        not in {order.id.upper(), order.invoiceNumber.upper()}
+    )
     enriched_req = req.model_copy(
         update={
             "orderId": order.id,
-            "invoiceNumber": order.invoiceNumber,
+            "invoiceNumber": (req.invoiceNumber or "").strip() or order.invoiceNumber,
         }
     )
 
     # Stage 1: Intake & perceptual dHash
     t0 = time.perf_counter()
     intake = run_intake(enriched_req)
+    # Preserve marketplace metadata not stored in retailer_orders columns (e.g., expectedWeightGrams, channel)
+    if verified_order is not None:
+        intake.order = intake.order.model_copy(
+            update={
+                "channel": verified_order.channel,
+                "expectedWeightGrams": verified_order.expectedWeightGrams,
+            }
+        )
     timings.append(
         StageTiming(
             stage="intake",
@@ -104,7 +142,8 @@ async def run_pipeline(req: ReturnRequest) -> ReturnCase:
         intake.order,
         damage,
         intake.image_hashes,
-        intake.invoice_mismatch,
+        intake.invoice_mismatch or submitted_order_mismatch,
+        invoice_verification=invoice_result,
     )
     timings.append(
         StageTiming(
@@ -135,8 +174,21 @@ async def run_pipeline(req: ReturnRequest) -> ReturnCase:
     )
 
     # Keep the real customer display name from the uploaded invoice when present
-    if invoice_result.extracted.customerName:
+    if invoice_result and invoice_result.extracted.customerName:
         order = order.model_copy(update={"customerName": invoice_result.extracted.customerName})
+
+    channel = req.channel or order.channel or "own_store"
+    channel_sync: Optional[ChannelSyncInfo] = None
+    if channel in ("flipkart", "shopsy"):
+        channel_sync = ChannelSyncInfo(
+            channel=channel,
+            externalReturnId=req.externalReturnId,
+            mode=get_channel_mode(),  # type: ignore[arg-type]
+            lastAction="ingested",
+            status="pending",
+            detail=f"Imported from {channel.title()} Seller API ({get_channel_mode()} mode); awaiting staff decision push-back.",
+            syncedAt=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        )
 
     return_case = ReturnCase(
         id=allocate_case_id(),
@@ -151,5 +203,8 @@ async def run_pipeline(req: ReturnRequest) -> ReturnCase:
         status=status,
         imageHashes=intake.image_hashes,
         timings=timings,
+        channel=channel,
+        externalReturnId=req.externalReturnId,
+        channelSync=channel_sync,
     )
     return save_case(return_case)

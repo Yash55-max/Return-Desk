@@ -10,5 +10,5 @@ export default async function RetailerPortalPage() {
   if (user.role !== "retailer") redirect("/retailer/login?error=role");
 
   const cases = await getServerRetailerCases();
-  return <DashboardClient initialCases={cases} />;
+  return <DashboardClient initialCases={cases} user={user} />;
 }

@@ -14,12 +14,17 @@ _SYSTEM_PROMPT = """You are a warehouse returns quality inspector. Given product
   "descriptionMatchesImage": boolean,
   "detectedProduct": string,
   "productMatchesInvoice": boolean,
+  "productPresentInPhoto": boolean,
+  "boxLooksEmpty": boolean,
+  "detectedSerial": string | null,
   "summary": string (max 25 words)
 }
 Rules:
 - Be conservative: do not invent damage you cannot clearly see in the photo.
 - Set descriptionMatchesImage=false when the customer claims damage (e.g. shattered, cracked, broken) that the photo does not show.
 - Set productMatchesInvoice=false when the photo clearly shows a different product type or brand than the invoice product (e.g. a phone photo for a watch invoice, or an Honor phone for a Rolex invoice). Close models of the same brand/family count as true.
+- Set productPresentInPhoto=false and boxLooksEmpty=true when the photo shows only an empty box, packaging foam/filler, a closed sealed box with no item visible, or a decoy object (brick/soap/paper).
+- Set detectedSerial to the exact Serial No. or IMEI ONLY when clearly legible on a sticker, device label, or screen; otherwise null.
 - Output JSON only, no markdown fences or extra commentary."""
 
 
@@ -65,8 +70,11 @@ async def run_damage_inspection(req: ReturnRequest, order: Order) -> DamageResul
     mock = get_mock_damage(req.demoScenario or "default")
     return DamageResult.model_validate(
         {
-            **mock,
             "productMatchesInvoice": True,
+            "productPresentInPhoto": True,
+            "boxLooksEmpty": False,
+            "detectedSerial": None,
+            **mock,
             "source": "mock_forced" if mode == "mock_forced" else "mock_fallback",
         }
     )

@@ -14,6 +14,8 @@ class IntakeOutput:
 
 
 def run_intake(req: ReturnRequest) -> IntakeOutput:
+    if not req.orderId:
+        raise LookupError("Order not found: None")
     order = find_order_by_id(req.orderId)
     if not order:
         raise LookupError(f"Order not found: {req.orderId}")

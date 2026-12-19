@@ -9,8 +9,18 @@ export interface SessionUser {
   email: string;
   name: string;
   role: UserRole;
+  isSuperAdmin?: boolean;
   customerId?: string;
   title?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  businessName?: string;
+  gstin?: string;
+  storeAddress?: string;
+  supportEmail?: string;
 }
 
 interface DemoAccount extends SessionUser {
@@ -92,6 +102,7 @@ export function listPublicDemoAccounts(role: UserRole): Array<{
     ];
   }
   return [
+    { email: "admin@returndesk.local", name: "Ananya Rao", hint: "Super Admin · Platform Owner" },
     { email: "ops@returndesk.local", name: "Jordan Patel", hint: "Bay Lead · Desk 04" },
     { email: "lp@returndesk.local", name: "Hannah Brooks", hint: "Loss Prevention Analyst" },
   ];
@@ -202,6 +213,20 @@ export interface CustomerReturnSummary {
   grievanceResolveDays?: number;
   policySources?: ReturnCase["eligibility"]["policySources"];
   invoiceVerification?: ReturnCase["invoiceVerification"];
+  staffNote?: string | null;
+  staffDecidedAt?: string | null;
+}
+
+export interface CustomerNotification {
+  id: string;
+  customerId: string;
+  caseId: string | null;
+  kind: "case_created" | "status_updated" | "invoice_blocked" | string;
+  title: string;
+  message: string;
+  status: string | null;
+  isRead: boolean;
+  createdAt: string;
 }
 
 export function toCustomerSummary(c: ReturnCase): CustomerReturnSummary {

@@ -96,6 +96,7 @@ def route_status(eligibility: EligibilityResult, fraud: FraudResult, damage: Dam
     if (
         fraud.level == "medium"
         or eligibility.verdict == "needs_review"
+        or damage.source == "mock_fallback"
         or not damage.descriptionMatchesImage
         or not damage.productMatchesInvoice
     ):
@@ -155,7 +156,18 @@ def _fallback_report(
             f"**{best.action.replace('_', ' ')}** yields estimated net recovery of **{sym}{best.netValue:,.2f}**. {best.note}",
             "",
             "## Risk Notes",
-            f"Fraud score **{fraud.riskScore}/100 ({fraud.level})**. Policy reference: {eligibility.policyClause}",
+            (
+                f"Fraud score **{fraud.riskScore}/100 ({fraud.level})**"
+                + (
+                    f" · IsolationForest anomaly **{fraud.anomaly.score}/100** "
+                    f"({'outlier' if fraud.anomaly.isAnomaly else 'normal'}; top: "
+                    + ", ".join(f"{ft.label}" for ft in fraud.anomaly.topFeatures[:2])
+                    + "). "
+                    if fraud.anomaly
+                    else ". "
+                )
+                + f"Policy reference: {eligibility.policyClause}"
+            ),
             "",
             "## Suggested Next Step",
             next_step,

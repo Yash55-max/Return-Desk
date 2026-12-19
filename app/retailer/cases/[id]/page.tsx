@@ -16,5 +16,5 @@ export default async function RetailerCaseDetailPage({
   const { id } = await params;
   const found = await getServerCaseById(id);
   if (!found) notFound();
-  return <CaseDetailClient initialCase={found} />;
+  return <CaseDetailClient initialCase={found} user={user} />;
 }
