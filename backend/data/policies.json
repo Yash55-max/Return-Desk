@@ -1,0 +1,47 @@
+[
+  {
+    "category": "phones",
+    "label": "Smartphones & Mobile Devices",
+    "returnWindowDays": 30,
+    "allowChangeOfMind": true,
+    "requiresOriginalParts": true,
+    "restockFeePercent": 0,
+    "clauseText": "Section 4.1 (Smartphones): Returns accepted within 30 calendar days of carrier delivery with valid serial registration and matching invoice. Manufacturer warranty covers hardware defects for 12 months from purchase."
+  },
+  {
+    "category": "audio",
+    "label": "Audio & Headphones",
+    "returnWindowDays": 30,
+    "allowChangeOfMind": true,
+    "requiresOriginalParts": true,
+    "restockFeePercent": 5,
+    "clauseText": "Section 4.2 (Audio Equipment): Returns and change-of-mind exchanges accepted within 30 calendar days of delivery in resalable packaging with charging accessories. Claims past day 30 are ineligible unless covered by a verified hardware warranty defect."
+  },
+  {
+    "category": "tablets",
+    "label": "Tablets & E-Readers",
+    "returnWindowDays": 30,
+    "allowChangeOfMind": true,
+    "requiresOriginalParts": true,
+    "restockFeePercent": 0,
+    "clauseText": "Section 4.3 (Tablets): Eligible for return within 30 calendar days of delivery. Physical damage claims require photographic evidence consistent with the written claim description prior to refund issuance."
+  },
+  {
+    "category": "hygiene",
+    "label": "Personal Care & Hygiene",
+    "returnWindowDays": 14,
+    "allowChangeOfMind": false,
+    "requiresOriginalParts": true,
+    "restockFeePercent": 0,
+    "clauseText": "Section 4.6 (Personal Care & Hygiene): Opened hygiene items are non-returnable for change of mind. Only verified defective or damaged-on-arrival items within 14 days qualify."
+  },
+  {
+    "category": "accessories",
+    "label": "Accessories & Cables",
+    "returnWindowDays": 30,
+    "allowChangeOfMind": true,
+    "requiresOriginalParts": false,
+    "restockFeePercent": 0,
+    "clauseText": "Section 4.8 (Accessories): Eligible within 30 calendar days of delivery with invoice verification."
+  }
+]
