@@ -1,13 +1,21 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono, Public_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { DM_Serif_Display, Inter, JetBrains_Mono } from "next/font/google";
 import { TopNav } from "@frontend/components/top-nav";
-import { getSessionUser } from "@backend/services/auth";
+import { PwaManager } from "@frontend/components/pwa-manager";
+import { getServerSession } from "@frontend/lib/api-server";
 import "@frontend/styles/globals.css";
 
-const publicSans = Public_Sans({
+const dmSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-dm-serif",
+  display: "swap",
+});
+
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-public-sans",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -19,9 +27,23 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ReturnDesk — Smart Returns & Refund Triage",
+  title: "ReturnDesk — Invoice-Verified Returns & Refund Triage",
   description:
-    "Separate customer return submission portal and retailer triage workbench.",
+    "Automated returns verification, Gemini Vision damage inspection, fraud scoring, and policy-backed decisions for customers and retailers.",
+  applicationName: "ReturnDesk",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "ReturnDesk",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#dcffdb" },
+    { media: "(prefers-color-scheme: dark)", color: "#111411" },
+  ],
 };
 
 export const dynamic = "force-dynamic";
@@ -33,22 +55,21 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getSessionUser();
+  const user = await getServerSession();
 
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${publicSans.variable} ${jetbrainsMono.variable}`}
+      className={`${dmSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased">
         <TopNav user={user} />
-        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
-          {children}
-        </main>
+        {children}
+        <PwaManager />
       </body>
     </html>
   );

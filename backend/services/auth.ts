@@ -9,8 +9,18 @@ export interface SessionUser {
   email: string;
   name: string;
   role: UserRole;
+  isSuperAdmin?: boolean;
   customerId?: string;
   title?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  businessName?: string;
+  gstin?: string;
+  storeAddress?: string;
+  supportEmail?: string;
 }
 
 interface DemoAccount extends SessionUser {
@@ -86,14 +96,13 @@ export function listPublicDemoAccounts(role: UserRole): Array<{
 }> {
   if (role === "customer") {
     return [
-      { email: "maya.chen@example.com", name: "Maya Chen", customerId: "CUST-201", hint: "ORD-1041 · Apex Phone 9 Pro" },
-      { email: "devon.b@example.com", name: "Devon Brooks", customerId: "CUST-202", hint: "ORD-1042 · Apex Phone 9 Ultra" },
-      { email: "priya.nair@example.com", name: "Priya Nair", customerId: "CUST-203", hint: "ORD-1043 · SonicQ Headphones" },
-      { email: "luis.ortega@example.com", name: "Luis Ortega", customerId: "CUST-204", hint: "ORD-1044 · SlateTab Air 11" },
-      { email: "tyler.grant@example.com", name: "Tyler Grant", customerId: "CUST-205", hint: "ORD-1045 · PulseMini Speaker" },
+      { email: "maya.chen@example.com", name: "Maya Chen", customerId: "CUST-201", hint: "Customer account" },
+      { email: "devon.b@example.com", name: "Devon Brooks", customerId: "CUST-202", hint: "Customer account" },
+      { email: "priya.nair@example.com", name: "Priya Nair", customerId: "CUST-203", hint: "Customer account" },
     ];
   }
   return [
+    { email: "admin@returndesk.local", name: "Ananya Rao", hint: "Super Admin · Platform Owner" },
     { email: "ops@returndesk.local", name: "Jordan Patel", hint: "Bay Lead · Desk 04" },
     { email: "lp@returndesk.local", name: "Hannah Brooks", hint: "Loss Prevention Analyst" },
   ];
@@ -198,6 +207,26 @@ export interface CustomerReturnSummary {
   imageDataUrls: string[];
   timings: ReturnCase["timings"];
   eligibilityChecks: ReturnCase["eligibility"]["checks"];
+  resolutionMode?: ReturnCase["eligibility"]["resolutionMode"];
+  statutoryProtectionApplied?: boolean;
+  grievanceAckHours?: number;
+  grievanceResolveDays?: number;
+  policySources?: ReturnCase["eligibility"]["policySources"];
+  invoiceVerification?: ReturnCase["invoiceVerification"];
+  staffNote?: string | null;
+  staffDecidedAt?: string | null;
+}
+
+export interface CustomerNotification {
+  id: string;
+  customerId: string;
+  caseId: string | null;
+  kind: "case_created" | "status_updated" | "invoice_blocked" | string;
+  title: string;
+  message: string;
+  status: string | null;
+  isRead: boolean;
+  createdAt: string;
 }
 
 export function toCustomerSummary(c: ReturnCase): CustomerReturnSummary {

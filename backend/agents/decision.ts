@@ -106,7 +106,7 @@ export function routeStatus(
   return "auto_approved";
 }
 
-function inferScenarioKey(req: ReturnRequest): "A" | "B" | "C" | "D" | "E" | null {
+function inferScenarioKey(req: ReturnRequest): "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | null {
   if (req.demoScenario) return req.demoScenario;
   if (req.orderId === "ORD-1041") return "A";
   if (req.orderId === "ORD-1042") return "B";

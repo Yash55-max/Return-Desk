@@ -1,9 +1,10 @@
 import type { Action, CaseStatus, Eligibility, ReturnReason } from "@backend/types";
 
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("en-US", {
+export function formatCurrency(amount: number, currency: string = "INR"): string {
+  const isInr = currency.toUpperCase() === "INR";
+  return new Intl.NumberFormat(isInr ? "en-IN" : "en-US", {
     style: "currency",
-    currency: "USD",
+    currency: isInr ? "INR" : "USD",
     maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
   }).format(amount);
 }

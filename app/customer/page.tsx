@@ -1,25 +1,28 @@
 import { redirect } from "next/navigation";
 import { CustomerPortal } from "@frontend/components/customer-portal";
-import { getSessionUser, toCustomerSummary } from "@backend/services/auth";
-import { listCases, listOrders } from "@backend/services/db";
+import {
+  getServerCustomerNotifications,
+  getServerCustomerReturns,
+  getServerSession,
+} from "@frontend/lib/api-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function CustomerPortalPage() {
-  const user = await getSessionUser();
-  if (!user) {
-    redirect("/customer/login");
-  }
-  if (user.role !== "customer") {
-    redirect("/customer/login?error=role");
-  }
+  const user = await getServerSession();
+  if (!user) redirect("/customer/login");
+  if (user.role !== "customer") redirect("/customer/login?error=role");
 
-  const orders = listOrders().filter((o) => o.customerId === user.customerId);
-  const myReturns = listCases()
-    .filter((c) => c.request.customerId === user.customerId)
-    .map(toCustomerSummary);
+  const [myReturns, initialNotifications] = await Promise.all([
+    getServerCustomerReturns(),
+    getServerCustomerNotifications(),
+  ]);
 
   return (
-    <CustomerPortal user={user} orders={orders} initialReturns={myReturns} />
+    <CustomerPortal
+      user={user}
+      initialReturns={myReturns}
+      initialNotifications={initialNotifications}
+    />
   );
 }

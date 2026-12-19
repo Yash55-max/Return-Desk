@@ -35,6 +35,47 @@
       "descriptionMatchesImage": true,
       "summary": "Light cosmetic scuffs along mesh grille and rim wear consistent with normal handling."
     },
+    "F": {
+      "damageType": "none",
+      "severity": 0,
+      "missingParts": ["handset", "charger", "USB-C cable"],
+      "descriptionMatchesImage": false,
+      "productPresentInPhoto": false,
+      "boxLooksEmpty": true,
+      "summary": "Photo shows an empty retail box with foam insert only; claimed product is missing."
+    },
+    "G": {
+      "damageType": "crack",
+      "severity": 6,
+      "missingParts": [],
+      "descriptionMatchesImage": true,
+      "detectedSerial": "IMEI-SWAP-9988776655",
+      "summary": "Cracked screen visible; device label IMEI-SWAP-9988776655 does not match the invoice serial."
+    },
+    "H": {
+      "damageType": "crack",
+      "severity": 7,
+      "missingParts": [],
+      "descriptionMatchesImage": true,
+      "summary": "Severe drop impact crack on screen claimed under manufacturer warranty near expiry."
+    },
+    "I": {
+      "damageType": "scratch",
+      "severity": 2,
+      "missingParts": [],
+      "descriptionMatchesImage": true,
+      "summary": "Light bezel wear observed; uploaded invoice PDF exhibits GST arithmetic and metadata tampering."
+    },
+    "J": {
+      "damageType": "none",
+      "severity": 0,
+      "missingParts": ["handset", "accessories"],
+      "descriptionMatchesImage": false,
+      "productPresentInPhoto": false,
+      "boxLooksEmpty": true,
+      "detectedSerial": "IMEI-ANOM-0001",
+      "summary": "High-value rapid return with empty-box evidence, mismatched serial, and extreme IsolationForest anomaly score."
+    },
     "default": {
       "damageType": "other",
       "severity": 3,
@@ -48,6 +89,11 @@
     "B": "## Summary\nHigh-risk return **held** for fraud review (`ORD-1042`, Apex Phone 9 Ultra). Submitted evidence matches a previously filed cracked-screen photograph.\n\n## Evidence\n- Perceptual hash (`dHash`) matched `ORD-1041` within Hamming distance `<= 5`, firing `DUPLICATE_IMAGE` (+40).\n- Invoice and high-value rapid-return checks escalated total risk into **High** band.\n- Policy window itself passed, so rejection must not be automated without analyst verification.\n\n## Recommended Action\nHold refund pending human investigation. Do **not** disburse credit or print prepaid label.\n\n## Risk Notes\nMultiple correlated integrity flags indicate possible reused-image claim fraud. Shared address cluster (`ADDR-881`) also present.\n\n## Suggested Next Step\nRequest a live timestamped photo showing serial `SN-APX9-92104` on the lock screen or escalate to Loss Prevention.",
     "C": "## Summary\nChange-of-mind return **rejected** (`ORD-1043`, SonicQ Studio Headphones) — request falls outside the 30-day policy window.\n\n## Evidence\n- Delivered **45 days** ago (`2026-11-04`), exceeding the 30-day limit by 15 days.\n- Product photo confirms intact, undamaged hardware.\n- Exact policy clause cited: **Section 4.2 (Audio Equipment)**.\n\n## Recommended Action\nNo return authorization required. Notify customer of out-of-window status and offer hardware warranty check if a functional defect exists.\n\n## Risk Notes\nFraud risk is **0/100 (Low)**; denial is purely policy-driven and auditable.\n\n## Suggested Next Step\nSend automated policy decision notice quoting Section 4.2. Allow override only for documented CS exception.",
     "D": "## Summary\nTablet return flagged for **manual review** (`ORD-1044`, SlateTab Air 11). Customer claims shattered screen, but uploaded photo shows an intact device.\n\n## Evidence\n- Vision inspection found **0/10** damage and set `descriptionMatchesImage = false`.\n- Triggers `CLAIM_PHOTO_MISMATCH` (+25) alongside rapid high-value return (+10).\n- Order is within the 30-day return window with matching invoice.\n\n## Recommended Action\nPause auto-refund and request updated photo evidence or route parcel for blind bench inspection before closing.\n\n## Risk Notes\nMedium risk (**35/100**). Could be wrong-photo upload by customer or deliberate condition misrepresentation.\n\n## Suggested Next Step\nClick **Hold** or request clarification email; approve restock only if physical device matches pristine photo.",
-    "E": "## Summary\nAudio return routed to **manual review** (`ORD-1045`, PulseMini Bluetooth Speaker) due to elevated customer return frequency and shared address cluster.\n\n## Evidence\n- Customer `CUST-205` has **3 prior returns** in the past 60 days (4th claim on 5 total orders).\n- Address `ADDR-881` links 3 separate accounts with recent returns (`SHARED_ADDRESS_CLUSTER`, +15).\n- Vision inspection shows light cosmetic wear (severity **3/10**), matching description.\n\n## Recommended Action\nPhysical receiving check required before refund. Optimal recovery path if accepted is **refurbish & resell**.\n\n## Risk Notes\nMedium risk (**35/100**). Pattern warrants monitoring for wardrobing or linked-account abuse.\n\n## Suggested Next Step\nInspect returned serial `SN-SPKR-77031` upon arrival; approve if condition matches, otherwise escalate."
+    "E": "## Summary\nAudio return routed to **manual review** (`ORD-1045`, PulseMini Bluetooth Speaker) due to elevated customer return frequency and shared address cluster.\n\n## Evidence\n- Customer `CUST-205` has **3 prior returns** in the past 60 days (4th claim on 5 total orders).\n- Address `ADDR-881` links 3 separate accounts with recent returns (`SHARED_ADDRESS_CLUSTER`, +15).\n- Vision inspection shows light cosmetic wear (severity **3/10**), matching description.\n\n## Recommended Action\nPhysical receiving check required before refund. Optimal recovery path if accepted is **refurbish & resell**.\n\n## Risk Notes\nMedium risk (**35/100**). Pattern warrants monitoring for wardrobing or linked-account abuse.\n\n## Suggested Next Step\nInspect returned serial `SN-SPKR-77031` upon arrival; approve if condition matches, otherwise escalate.",
+    "F": "## Summary\nEmpty-box return flagged for **high-risk hold** — product absent from uploaded photos and parcel weight below threshold.\n\n## Evidence\n- Vision inspection detected `productPresentInPhoto = false` and `boxLooksEmpty = true`.\n- Triggers `EMPTY_BOX_DETECTED` (+45) alongside `CLAIM_PHOTO_MISMATCH` (+25).\n\n## Recommended Action\nHold refund immediately pending courier weighbridge manifest and unboxing video verification.\n\n## Risk Notes\nHigh risk (**70+/100**). Strong indicator of empty-box return fraud.\n\n## Suggested Next Step\nFreeze disbursement and request courier pickup weight receipt before Loss Prevention review.",
+    "G": "## Summary\nSerial/IMEI swap detected — device photographed shows a different serial number than the retailer invoice record.\n\n## Evidence\n- Photo OCR read `IMEI-SWAP-9988776655`, which does not match the order's registered serial.\n- Triggers `SERIAL_PHOTO_MISMATCH` (+40).\n\n## Recommended Action\nHold return and route to manual bench serial verification.\n\n## Risk Notes\nMedium-to-high risk (**40+/100**). Possible swapped-unit return fraud.\n\n## Suggested Next Step\nRequire live timestamped `*#06#` IMEI screen photo matching the original invoice.",
+    "H": "## Summary\nWarranty abuse flagged — severe accidental physical damage claimed as a defect/warranty issue just before expiry.\n\n## Evidence\n- Physical glass crack (severity **7/10**) filed under `warranty` within 30 days of warranty expiration.\n- Triggers `WARRANTY_ABUSE` (+25).\n\n## Recommended Action\nRoute to specialist review; physical damage is excluded from standard manufacturer warranty.\n\n## Risk Notes\nCheck prior 12-month warranty claim history before approving replacement.\n\n## Suggested Next Step\nOffer out-of-warranty paid repair quote instead of free replacement.",
+    "I": "## Summary\nInvoice tampering detected — PDF metadata / GST arithmetic / date checks failed integrity screening.\n\n## Evidence\n- Triggers `INVOICE_TAMPERED` (+35) based on automated PDF metadata and GST total verification.\n\n## Recommended Action\nDo not process refund until original GST tax invoice is fetched from ERP.\n\n## Risk Notes\nDocument shows signs of post-generation editing or inconsistent totals.\n\n## Suggested Next Step\nEscalate to Finance / Loss Prevention and request original marketplace invoice.",
+    "J": "## Summary\nMulti-signal ML anomaly outlier **held** — Isolation Forest flagged extreme deviation across value, speed, missing product, and serial mismatch.\n\n## Evidence\n- Triggers `EMPTY_BOX_DETECTED` (+45), `SERIAL_PHOTO_MISMATCH` (+40), and `CLAIM_PHOTO_MISMATCH` (+25).\n- IsolationForest anomaly score elevated with top contributing features surfaced for analyst review.\n\n## Recommended Action\nHold refund and escalate immediately to Loss Prevention.\n\n## Risk Notes\nMaximum rule risk score (**100/100 High**) corroborated by unsupervised ML anomaly detection.\n\n## Suggested Next Step\nVerify parcel chain of custody and cross-link account cluster records."
   }
 }

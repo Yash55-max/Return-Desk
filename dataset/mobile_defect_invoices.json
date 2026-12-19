@@ -1,0 +1,3625 @@
+{
+  "currency": "INR",
+  "note": "Prices, GST rate, seller and customer details are placeholder assumptions; conditions assessed visually from images.",
+  "invoice_count": 101,
+  "grand_total": 145081.0,
+  "invoices": [
+    {
+      "invoice_no": "INV-001",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb.jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #1",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-002",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (1).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #2",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-003",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (2).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #3",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-004",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (3).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #4",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-005",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (4).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #5",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-006",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (5).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #6",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-007",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (6).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #7",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-008",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (7).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #8",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-009",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (8).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #9",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-010",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (9).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #10",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-011",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (10).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #11",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-012",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (11).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #12",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-013",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (12).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #13",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-014",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (13).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #14",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-015",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (14).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #15",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-016",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (15).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #16",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-017",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (16).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #17",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-018",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (17).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #18",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-019",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (18).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #19",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-020",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (19).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #20",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-021",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (20).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #21",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-022",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (21).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #22",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-023",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (22).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #23",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-024",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (23).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #24",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-025",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (24).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #25",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-026",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (25).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #26",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-027",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (26).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #27",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-028",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (27).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #28",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-029",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (28).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #29",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-030",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (29).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #30",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-031",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (30).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #31",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-032",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (31).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #32",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-033",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (32).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #33",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-034",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (33).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #34",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-035",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (34).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #35",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-036",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (35).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #36",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-037",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (36).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #37",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-038",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (37).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #38",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-039",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (38).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #39",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-040",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (39).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #40",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-041",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (40).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #41",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-042",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (41).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #42",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-043",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (42).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #43",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-044",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (43).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #44",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-045",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (44).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #45",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-046",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (45).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #46",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-047",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (46).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #47",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-048",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (47).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #48",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-049",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (48).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #49",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-050",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (49).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #50",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-051",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (50).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #51",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-052",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (51).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #52",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-053",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (52).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #53",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-054",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (53).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #54",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-055",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (54).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #55",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-056",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (55).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #56",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-057",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (56).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #57",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-058",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (57).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #58",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-059",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (58).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #59",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-060",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (59).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #60",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-061",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (60).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #61",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-062",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (61).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #62",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-063",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (62).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #63",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-064",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (63).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #64",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-065",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (64).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #65",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-066",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (65).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #66",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-067",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (66).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #67",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-068",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (67).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #68",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-069",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (68).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #69",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-070",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (69).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #70",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-071",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (70).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #71",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-072",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (71).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #72",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-073",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (72).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #73",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-074",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (73).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #74",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-075",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (74).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #75",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-076",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (75).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #76",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-077",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (76).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #77",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-078",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (77).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #78",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-079",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (78).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #79",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-080",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (79).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #80",
+      "observed_condition": "Cracked / shattered screen",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen glass / display replacement",
+          "quantity": 1,
+          "unit_price": 3500,
+          "amount": 3500
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 4,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 4250,
+      "gst_rate": 0.18,
+      "gst_amount": 765.0,
+      "total": 5015.0
+    },
+    {
+      "invoice_no": "INV-081",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (80).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #81",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-082",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (81).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #82",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-083",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (82).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #83",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-084",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (83).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #84",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-085",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (84).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #85",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-086",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (85).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #86",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-087",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (86).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #87",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-088",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (87).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #88",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-089",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (88).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #89",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-090",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (89).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #90",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-091",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (90).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #91",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-092",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (91).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #92",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-093",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (92).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #93",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-094",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (93).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #94",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-095",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (94).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #95",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-096",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (95).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #96",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-097",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (96).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #97",
+      "observed_condition": "Screen scratches",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Screen scratch polishing",
+          "quantity": 1,
+          "unit_price": 600,
+          "amount": 600
+        },
+        {
+          "no": 3,
+          "description": "Tempered glass protector",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        }
+      ],
+      "subtotal": 1200,
+      "gst_rate": 0.18,
+      "gst_amount": 216.0,
+      "total": 1416.0
+    },
+    {
+      "invoice_no": "INV-098",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (97).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #98",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    },
+    {
+      "invoice_no": "INV-099",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (98).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #99",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-100",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (99).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #100",
+      "observed_condition": "Unclear / mixed (augmented collage image)",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Detailed defect re-assessment",
+          "quantity": 1,
+          "unit_price": 200,
+          "amount": 200
+        }
+      ],
+      "subtotal": 500,
+      "gst_rate": 0.18,
+      "gst_amount": 90.0,
+      "total": 590.0
+    },
+    {
+      "invoice_no": "INV-101",
+      "invoice_date": "2026-12-19",
+      "image_file": "thumb (100).jpg",
+      "seller": {
+        "name": "Mobile Repair Services",
+        "address": "Your address, City, State, PIN"
+      },
+      "bill_to": "Customer name (enter)",
+      "device": "Mobile phone, defect image #101",
+      "observed_condition": "No visible damage",
+      "line_items": [
+        {
+          "no": 1,
+          "description": "Device diagnostic & inspection",
+          "quantity": 1,
+          "unit_price": 300,
+          "amount": 300
+        },
+        {
+          "no": 2,
+          "description": "Cleaning & final QC check",
+          "quantity": 1,
+          "unit_price": 150,
+          "amount": 150
+        }
+      ],
+      "subtotal": 450,
+      "gst_rate": 0.18,
+      "gst_amount": 81.0,
+      "total": 531.0
+    }
+  ]
+}

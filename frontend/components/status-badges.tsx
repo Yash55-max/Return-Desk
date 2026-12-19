@@ -1,5 +1,5 @@
 import { labelAction, labelEligibility, labelStatus } from "@frontend/lib/format";
-import type { Action, CaseStatus, Eligibility, FraudResult } from "@backend/types";
+import type { Action, CaseStatus, ChannelSource, Eligibility, FraudResult } from "@backend/types";
 
 export function StatusBadge({ status }: { status: CaseStatus }) {
   const styles: Record<CaseStatus, string> = {
@@ -58,6 +58,27 @@ export function RiskPill({
       <span className={`h-1.5 w-1.5 rounded-full ${dotColor[level]}`} aria-hidden="true" />
       <span>{score}</span>
       <span className="font-medium capitalize">{level}</span>
+    </span>
+  );
+}
+
+export function ChannelBadge({ channel }: { channel?: ChannelSource }) {
+  const src: ChannelSource = channel || "own_store";
+  const styles: Record<ChannelSource, string> = {
+    shopsy: "bg-[#EFE6FF] text-[#6023C7]",
+    flipkart: "bg-[#E6F0FF] text-[#1252B8]",
+    own_store: "bg-surface-muted text-ink-secondary",
+  };
+  const labels: Record<ChannelSource, string> = {
+    shopsy: "Shopsy",
+    flipkart: "Flipkart",
+    own_store: "Own store",
+  };
+  return (
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-sm px-2 py-0.5 text-[11px] font-semibold leading-4 ${styles[src]}`}
+    >
+      {labels[src]}
     </span>
   );
 }
