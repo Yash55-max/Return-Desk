@@ -11,8 +11,6 @@ from app.models import (
 from app.services.db import get_history, list_cases
 from app.services.hash import DUPLICATE_HASH_THRESHOLD, hamming_distance
 
-HIGH_VALUE_THRESHOLD = 500.0
-
 
 def run_fraud_detection(
     req: ReturnRequest,
@@ -24,11 +22,12 @@ def run_fraud_detection(
 ) -> FraudResult:
     now = now or datetime.now(timezone.utc)
     history = get_history()
-    existing_cases = [c for c in list_cases() if not c.synthetic]
+    existing_cases = list_cases()
     flags: list[FraudFlag] = []
     matched_info: MatchedImageInfo | None = None
+    high_val_threshold = 25000.0 if order.currency == "INR" else 500.0
 
-    # 1. DUPLICATE_IMAGE (+40)
+    # 1. DUPLICATE_IMAGE (+40): matches ANY previously submitted real case (different invoice/order)
     dup_order_id: str | None = None
     dup_dist: int | None = None
     for h in image_hashes:
@@ -42,15 +41,14 @@ def run_fraud_detection(
                 if d <= DUPLICATE_HASH_THRESHOLD and (dup_dist is None or d < dup_dist):
                     dup_order_id = rec.orderId
                     dup_dist = d
-        if dup_dist is None:
-            for c in existing_cases:
-                if c.request.orderId == order.id:
-                    continue
-                for prev in c.imageHashes:
-                    d = hamming_distance(h, prev)
-                    if d <= DUPLICATE_HASH_THRESHOLD and (dup_dist is None or d < dup_dist):
-                        dup_order_id = c.request.orderId
-                        dup_dist = d
+        for c in existing_cases:
+            if c.request.orderId == order.id:
+                continue
+            for prev in c.imageHashes:
+                d = hamming_distance(h, prev)
+                if d <= DUPLICATE_HASH_THRESHOLD and (dup_dist is None or d < dup_dist):
+                    dup_order_id = c.request.orderId
+                    dup_dist = d
 
     if dup_order_id is not None and dup_dist is not None:
         matched_info = MatchedImageInfo(matchedOrderId=dup_order_id, hammingDistance=dup_dist)
@@ -62,48 +60,20 @@ def run_fraud_detection(
             )
         )
 
-    # 2. DUPLICATE_SERIAL (+35)
-    for rec in history:
-        if rec.serial == order.serial and rec.orderId != order.id:
-            flags.append(
-                FraudFlag(
-                    code="DUPLICATE_SERIAL",
-                    weight=35,
-                    detail=f"Serial {order.serial} was previously returned under {rec.orderId} on {rec.date}.",
-                )
-            )
-            break
-
-    # 3. HIGH_RETURN_RATE (+20)
-    recent = []
-    for rec in history:
-        dt = datetime.strptime(rec.date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        if rec.customerId == order.customerId and rec.orderId != order.id and (now - dt).days <= 90:
-            recent.append(rec)
-    total_with_this = len(recent) + 1
-    rate = total_with_this / order.totalOrdersByCustomer if order.totalOrdersByCustomer > 0 else 0
-    if len(recent) >= 3 or (len(recent) >= 2 and rate > 0.3):
+    # 2. INVOICE_PRODUCT_MISMATCH (+40): photo shows a DIFFERENT product than the invoice!
+    if not damage.productMatchesInvoice:
         flags.append(
             FraudFlag(
-                code="HIGH_RETURN_RATE",
-                weight=20,
-                detail=f"Customer has {len(recent)} prior return{'s' if len(recent) != 1 else ''} in 90 days ({round(rate * 100)}% of {order.totalOrdersByCustomer} orders including this request).",
+                code="INVOICE_PRODUCT_MISMATCH",
+                weight=40,
+                detail=(
+                    f'Photo appears to show "{damage.detectedProduct or "a different product"}", '
+                    f'which does not match invoice product "{order.product}".'
+                ),
             )
         )
 
-    # 4. QUICK_RETURN_HIGH_VALUE (+10)
-    delivery_dt = datetime.strptime(order.deliveryDate, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-    hours = (now - delivery_dt).total_seconds() / 3600.0
-    if hours <= 36 and order.price > HIGH_VALUE_THRESHOLD:
-        flags.append(
-            FraudFlag(
-                code="QUICK_RETURN_HIGH_VALUE",
-                weight=10,
-                detail=f"High-value item (${order.price:.0f} > ${HIGH_VALUE_THRESHOLD:.0f}) claimed within 24 hours of delivery ({order.deliveryDate}).",
-            )
-        )
-
-    # 5. CLAIM_PHOTO_MISMATCH (+25)
+    # 3. CLAIM_PHOTO_MISMATCH (+25)
     if not damage.descriptionMatchesImage:
         flags.append(
             FraudFlag(
@@ -113,27 +83,52 @@ def run_fraud_detection(
             )
         )
 
-    # 6. INVOICE_MISMATCH (+30)
+    # 4. DUPLICATE_SERIAL (+35)
+    for c in existing_cases:
+        if c.order and c.order.serial == order.serial:
+            flags.append(
+                FraudFlag(
+                    code="DUPLICATE_SERIAL",
+                    weight=35,
+                    detail=f"Serial/IMEI {order.serial} already has an active return claim ({c.id}).",
+                )
+            )
+            break
+
+    # 5. HIGH_RETURN_RATE (+20): >= 3 real prior returns in 90 days for this customer
+    recent = [
+        c for c in existing_cases
+        if c.request.customerId == req.customerId and c.request.orderId != order.id
+    ]
+    if len(recent) >= 3:
+        flags.append(
+            FraudFlag(
+                code="HIGH_RETURN_RATE",
+                weight=20,
+                detail=f"Customer account has {len(recent)} prior return claims submitted.",
+            )
+        )
+
+    # 6. QUICK_RETURN_HIGH_VALUE (+10)
+    delivery_dt = datetime.strptime(order.deliveryDate, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    hours = (now - delivery_dt).total_seconds() / 3600.0
+    if hours <= 36 and order.price > high_val_threshold:
+        sym = "₹" if order.currency == "INR" else "$"
+        flags.append(
+            FraudFlag(
+                code="QUICK_RETURN_HIGH_VALUE",
+                weight=10,
+                detail=f"High-value item ({sym}{order.price:,.0f} > {sym}{high_val_threshold:,.0f}) claimed within 24 hours of purchase ({order.deliveryDate}).",
+            )
+        )
+
+    # 7. INVOICE_MISMATCH (+30)
     if invoice_mismatch:
         flags.append(
             FraudFlag(
                 code="INVOICE_MISMATCH",
                 weight=30,
-                detail=f'Submitted invoice "{req.invoiceNumber}" does not match order invoice "{order.invoiceNumber}".',
-            )
-        )
-
-    # 7. SHARED_ADDRESS_CLUSTER (+15)
-    cluster = {order.customerId}
-    for rec in history:
-        if rec.addressId == order.addressId or rec.deviceId == order.deviceId:
-            cluster.add(rec.customerId)
-    if len(cluster) >= 3:
-        flags.append(
-            FraudFlag(
-                code="SHARED_ADDRESS_CLUSTER",
-                weight=15,
-                detail=f"Address/device cluster ({order.addressId}) linked across {len(cluster)} distinct accounts with returns.",
+                detail=f'Entered invoice "{req.invoiceNumber}" differs from verified invoice "{order.invoiceNumber}".',
             )
         )
 

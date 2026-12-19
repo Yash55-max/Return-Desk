@@ -6,7 +6,16 @@
     "allowChangeOfMind": true,
     "requiresOriginalParts": true,
     "restockFeePercent": 0,
-    "clauseText": "Section 4.1 (Smartphones): Returns accepted within 30 calendar days of carrier delivery with valid serial registration and matching invoice. Manufacturer warranty covers hardware defects for 12 months from purchase."
+    "clauseText": "Returns accepted within 30 days of delivery if the product is unused and in original packaging. Warranty covers manufacturing faults for 12 months and requires the original invoice and serial number or IMEI."
+  },
+  {
+    "category": "watches",
+    "label": "Watches & Smartwatches",
+    "returnWindowDays": 30,
+    "allowChangeOfMind": true,
+    "requiresOriginalParts": true,
+    "restockFeePercent": 0,
+    "clauseText": "Returns accepted within 30 days of delivery with original invoice and matching serial number. Manufacturing defects are covered for 12 months under warranty."
   },
   {
     "category": "audio",
@@ -15,7 +24,7 @@
     "allowChangeOfMind": true,
     "requiresOriginalParts": true,
     "restockFeePercent": 5,
-    "clauseText": "Section 4.2 (Audio Equipment): Returns and change-of-mind exchanges accepted within 30 calendar days of delivery in resalable packaging with charging accessories. Claims past day 30 are ineligible unless covered by a verified hardware warranty defect."
+    "clauseText": "Returns accepted within 30 days of delivery in resalable packaging with charging accessories."
   },
   {
     "category": "tablets",
@@ -24,7 +33,7 @@
     "allowChangeOfMind": true,
     "requiresOriginalParts": true,
     "restockFeePercent": 0,
-    "clauseText": "Section 4.3 (Tablets): Eligible for return within 30 calendar days of delivery. Physical damage claims require photographic evidence consistent with the written claim description prior to refund issuance."
+    "clauseText": "Eligible for return within 30 days of delivery with matching invoice and verified condition."
   },
   {
     "category": "hygiene",
@@ -33,7 +42,7 @@
     "allowChangeOfMind": false,
     "requiresOriginalParts": true,
     "restockFeePercent": 0,
-    "clauseText": "Section 4.6 (Personal Care & Hygiene): Opened hygiene items are non-returnable for change of mind. Only verified defective or damaged-on-arrival items within 14 days qualify."
+    "clauseText": "Opened hygiene items are non-returnable for change of mind."
   },
   {
     "category": "accessories",
@@ -42,6 +51,6 @@
     "allowChangeOfMind": true,
     "requiresOriginalParts": false,
     "restockFeePercent": 0,
-    "clauseText": "Section 4.8 (Accessories): Eligible within 30 calendar days of delivery with invoice verification."
+    "clauseText": "Eligible within 30 days of delivery with invoice verification."
   }
 ]

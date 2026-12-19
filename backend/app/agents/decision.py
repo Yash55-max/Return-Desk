@@ -93,7 +93,12 @@ def route_status(eligibility: EligibilityResult, fraud: FraudResult, damage: Dam
         return "rejected"
     if fraud.level == "high":
         return "held"
-    if fraud.level == "medium" or eligibility.verdict == "needs_review" or not damage.descriptionMatchesImage:
+    if (
+        fraud.level == "medium"
+        or eligibility.verdict == "needs_review"
+        or not damage.descriptionMatchesImage
+        or not damage.productMatchesInvoice
+    ):
         return "needs_review"
     return "auto_approved"
 
@@ -106,6 +111,7 @@ def _fallback_report(
     best: RecoveryOption,
     status: CaseStatus,
 ) -> str:
+    sym = "₹" if order.currency == "INR" else "$"
     flag_lines = (
         "\n".join(f"- `{f.code}` (+{f.weight}): {f.detail}" for f in fraud.flags)
         if fraud.flags
@@ -121,15 +127,15 @@ def _fallback_report(
     return "\n".join(
         [
             "## Summary",
-            f"Order `{order.id}` ({order.product}, ${order.price:,.2f}) routed to **{status.replace('_', ' ')}**. Eligibility: **{eligibility.verdict.replace('_', ' ')}**.",
+            f"Invoice `{order.invoiceNumber}` ({order.product}, {sym}{order.price:,.2f}) routed to **{status.replace('_', ' ')}**. Eligibility: **{eligibility.verdict.replace('_', ' ')}**.",
             "",
             "## Evidence",
-            f"- Vision inspection: {damage.damageType} (severity **{damage.severity}/10**), claim matches photo: **{'Yes' if damage.descriptionMatchesImage else 'No'}**.",
+            f"- Vision inspection: {damage.damageType} (severity **{damage.severity}/10**), claim matches photo: **{'Yes' if damage.descriptionMatchesImage else 'No'}**, product matches invoice: **{'Yes' if damage.productMatchesInvoice else 'No'}**.",
             f"- {damage.summary}",
             flag_lines,
             "",
             "## Recommended Action",
-            f"**{best.action.replace('_', ' ')}** yields estimated net recovery of **${best.netValue:,.2f}**. {best.note}",
+            f"**{best.action.replace('_', ' ')}** yields estimated net recovery of **{sym}{best.netValue:,.2f}**. {best.note}",
             "",
             "## Risk Notes",
             f"Fraud score **{fraud.riskScore}/100 ({fraud.level})**. Policy reference: {eligibility.policyClause}",

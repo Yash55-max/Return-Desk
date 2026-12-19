@@ -15,10 +15,13 @@ import type { Action, RecoveryOption } from "@backend/types";
 export function NetValueChart({
   options,
   selectedAction,
+  currency = "INR",
 }: {
   options: RecoveryOption[];
   selectedAction: Action;
+  currency?: string;
 }) {
+  const sym = currency.toUpperCase() === "INR" ? "₹" : "$";
   const chartData = options.map((opt) => ({
     name: labelAction(opt.action),
     action: opt.action,
@@ -40,7 +43,7 @@ export function NetValueChart({
             tick={{ fontSize: 11, fill: "var(--chart-axis)" }}
             axisLine={{ stroke: "var(--chart-line)" }}
             tickLine={false}
-            tickFormatter={(v) => `$${v}`}
+            tickFormatter={(v) => `${sym}${v}`}
           />
           <YAxis
             type="category"
@@ -59,10 +62,10 @@ export function NetValueChart({
                 <div className="rounded-sm border border-rule-strong bg-surface px-3 py-2 text-xs shadow-sm">
                   <div className="font-semibold text-ink">{row.name}</div>
                   <div className="mt-1 space-y-0.5 text-ink-secondary tabular-nums">
-                    <div>Resale: {formatCurrency(row.expectedResale)}</div>
-                    <div>Cost: -{formatCurrency(row.processingCost)}</div>
+                    <div>Resale: {formatCurrency(row.expectedResale, currency)}</div>
+                    <div>Cost: -{formatCurrency(row.processingCost, currency)}</div>
                     <div className="border-t border-rule pt-0.5 font-semibold text-ink">
-                      Net: {formatCurrency(row.netValue)}
+                      Net: {formatCurrency(row.netValue, currency)}
                     </div>
                   </div>
                 </div>

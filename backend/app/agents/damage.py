@@ -6,17 +6,20 @@ from app.models import DamageResult, Order, ReturnRequest
 from app.services.ai import generate_gemini_content
 from app.services.db import get_mock_damage
 
-_SYSTEM_PROMPT = """You are a warehouse returns quality inspector. Given product photos, the customer's written claim, and the expected parts list, return ONLY strict JSON matching:
+_SYSTEM_PROMPT = """You are a warehouse returns quality inspector. Given product photos, the invoice product name, the customer's written claim, and expected parts, return ONLY strict JSON:
 {
   "damageType": "none" | "crack" | "dent" | "scratch" | "water" | "burn" | "other",
   "severity": number (0 to 10 integer),
   "missingParts": string[],
   "descriptionMatchesImage": boolean,
+  "detectedProduct": string,
+  "productMatchesInvoice": boolean,
   "summary": string (max 25 words)
 }
 Rules:
 - Be conservative: do not invent damage you cannot clearly see in the photo.
-- Set descriptionMatchesImage=false when the customer claims damage (e.g. shattered, cracked, burned, water-damaged) that the photo does not show.
+- Set descriptionMatchesImage=false when the customer claims damage (e.g. shattered, cracked, broken) that the photo does not show.
+- Set productMatchesInvoice=false when the photo clearly shows a different product type or brand than the invoice product (e.g. a phone photo for a watch invoice, or an Honor phone for a Rolex invoice). Close models of the same brand/family count as true.
 - Output JSON only, no markdown fences or extra commentary."""
 
 
@@ -29,21 +32,15 @@ def _extract_json(raw: str) -> str:
     return cleaned
 
 
-def _infer_key(req: ReturnRequest) -> str:
-    if req.demoScenario:
-        return req.demoScenario
-    return "default"
-
-
 async def run_damage_inspection(req: ReturnRequest, order: Order) -> DamageResult:
     mode = get_ai_mode()
     user_prompt = "\n".join(
         [
-            f"Product: {order.product} ({order.category}, ${order.price})",
+            f"Invoice product: {order.product} (category: {order.category})",
             f"Expected parts: {', '.join(order.expectedParts)}",
             f"Return reason: {req.reason}",
             f'Customer claim: "{req.description}"',
-            "Inspect the attached return photo(s) carefully and return strict JSON.",
+            "Inspect the attached product photo(s) against both the invoice product and the customer claim.",
         ]
     )
 
@@ -65,10 +62,11 @@ async def run_damage_inspection(req: ReturnRequest, order: Order) -> DamageResul
             except Exception as exc:
                 print(f"[Damage parse retry] {exc}")
 
-    mock = get_mock_damage(_infer_key(req))
+    mock = get_mock_damage(req.demoScenario or "default")
     return DamageResult.model_validate(
         {
             **mock,
+            "productMatchesInvoice": True,
             "source": "mock_forced" if mode == "mock_forced" else "mock_fallback",
         }
     )

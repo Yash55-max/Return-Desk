@@ -23,8 +23,9 @@ export interface Order {
   addressId: string;
   deviceId: string;
   product: string;
-  category: "phones" | "audio" | "tablets" | "hygiene" | "accessories";
+  category: "phones" | "watches" | "audio" | "tablets" | "hygiene" | "accessories";
   price: number;
+  currency?: string;
   purchaseDate: string; // YYYY-MM-DD
   deliveryDate: string; // YYYY-MM-DD
   serial: string;
@@ -115,6 +116,8 @@ export interface DamageResult {
   severity: number; // 0-10
   missingParts: string[];
   descriptionMatchesImage: boolean;
+  detectedProduct?: string | null;
+  productMatchesInvoice?: boolean;
   summary: string;
   source: "gemini" | "mock_fallback" | "mock_forced";
 }
@@ -126,6 +129,7 @@ export interface FraudFlag {
     | "HIGH_RETURN_RATE"
     | "QUICK_RETURN_HIGH_VALUE"
     | "CLAIM_PHOTO_MISMATCH"
+    | "INVOICE_PRODUCT_MISMATCH"
     | "INVOICE_MISMATCH"
     | "SHARED_ADDRESS_CLUSTER";
   weight: number;

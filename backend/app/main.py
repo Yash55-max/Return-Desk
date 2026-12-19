@@ -20,19 +20,17 @@ from app.services.auth import (
     verify_session_token,
 )
 from app.services.db import (
-    find_order_by_id,
     get_case_by_id,
     list_cases,
-    list_orders,
     update_case_decision,
 )
-from app.services.invoice_verifier import verify_uploaded_invoice
+from app.services.invoice_verifier import verify_uploaded_invoice_and_resolve_order
 from app.services.pipeline import InvoiceVerificationError, run_pipeline
 
 app = FastAPI(
     title="ReturnDesk FastAPI Backend",
-    version="2.0.0",
-    description="Python FastAPI returns inspection, invoice verification, fraud detection, and disposition API.",
+    version="2.1.0",
+    description="Invoice-driven returns inspection, verification, fraud detection, and disposition API.",
 )
 
 app.add_middleware(
@@ -106,11 +104,9 @@ def session(returndesk_session: str | None = Cookie(default=None)):
 
 @app.get("/api/status")
 def status(returndesk_session: str | None = Cookie(default=None)):
-    user = _require_user(returndesk_session)
-    orders = list_orders()
-    if user.role == "customer":
-        orders = [o for o in orders if o.customerId == user.customerId]
-    return {"orders": [o.model_dump() for o in orders]}
+    _require_user(returndesk_session)
+    # Never leak retailer order catalog as customer order history
+    return {"orders": []}
 
 
 @app.post("/api/invoices/verify")
@@ -118,20 +114,11 @@ async def verify_invoice(
     payload: InvoiceVerifyPayload,
     returndesk_session: str | None = Cookie(default=None),
 ):
-    user = _require_user(returndesk_session)
-    order = find_order_by_id(payload.orderId)
-    if not order:
-        return JSONResponse(status_code=404, content={"error": f"Order not found: {payload.orderId}"})
-    if user.role == "customer" and order.customerId != user.customerId:
-        return JSONResponse(
-            status_code=403,
-            content={"error": "You can only verify invoices for orders on your own account."},
-        )
-
-    result = await verify_uploaded_invoice(
-        order=order,
+    _require_user(returndesk_session)
+    _, result = await verify_uploaded_invoice_and_resolve_order(
         invoice_data_url=payload.invoiceDataUrl,
         invoice_file_name=payload.invoiceFileName,
+        submitted_order_id=payload.orderId,
         submitted_invoice_number=payload.invoiceNumber,
     )
     return JSONResponse(
@@ -156,20 +143,11 @@ async def create_return(
     returndesk_session: str | None = Cookie(default=None),
 ):
     user = _require_user(returndesk_session)
-    order = find_order_by_id(payload.orderId)
-    if not order:
-        return JSONResponse(status_code=404, content={"error": f"Order not found: {payload.orderId}"})
-
     if user.role == "customer":
-        if order.customerId != user.customerId:
-            return JSONResponse(
-                status_code=403,
-                content={"error": "You can only submit returns for orders on your own account."},
-            )
         payload = payload.model_copy(update={"customerId": user.customerId or ""})
 
     try:
-        created = await run_pipeline(payload, require_invoice=True)
+        created = await run_pipeline(payload)
     except InvoiceVerificationError as exc:
         return JSONResponse(
             status_code=422,

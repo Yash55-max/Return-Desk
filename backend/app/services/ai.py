@@ -1,4 +1,5 @@
 from __future__ import annotations
+import asyncio
 import re
 from typing import Optional
 import httpx
@@ -41,21 +42,27 @@ async def generate_gemini_content(
         body["generationConfig"]["responseMimeType"] = "application/json"
 
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    try:
-        async with httpx.AsyncClient(timeout=45.0) as client:
-            res = await client.post(
-                endpoint,
-                params={"key": GEMINI_API_KEY},
-                json=body,
-            )
-            res.raise_for_status()
-            payload = res.json()
-            candidates = payload.get("candidates") or []
-            if not candidates:
-                return None
-            out_parts = (candidates[0].get("content") or {}).get("parts") or []
-            text = "".join(p.get("text", "") for p in out_parts).strip()
-            return text or None
-    except Exception as exc:
-        print(f"[Gemini fallback] {exc}")
-        return None
+    headers = {"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}
+
+    for attempt in range(2):
+        try:
+            async with httpx.AsyncClient(timeout=45.0) as client:
+                res = await client.post(endpoint, headers=headers, json=body)
+                if res.status_code in (429, 503) and attempt == 0:
+                    await asyncio.sleep(1.5)
+                    continue
+                res.raise_for_status()
+                payload = res.json()
+                candidates = payload.get("candidates") or []
+                if not candidates:
+                    return None
+                out_parts = (candidates[0].get("content") or {}).get("parts") or []
+                text = "".join(p.get("text", "") for p in out_parts).strip()
+                return text or None
+        except Exception as exc:
+            if attempt == 0:
+                await asyncio.sleep(1.0)
+                continue
+            print(f"[Gemini fallback] {type(exc).__name__}")
+            return None
+    return None

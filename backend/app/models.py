@@ -21,6 +21,7 @@ FraudCode = Literal[
     "HIGH_RETURN_RATE",
     "QUICK_RETURN_HIGH_VALUE",
     "CLAIM_PHOTO_MISMATCH",
+    "INVOICE_PRODUCT_MISMATCH",
     "INVOICE_MISMATCH",
     "SHARED_ADDRESS_CLUSTER",
 ]
@@ -34,19 +35,20 @@ class Order(BaseModel):
     addressId: str
     deviceId: str
     product: str
-    category: Literal["phones", "audio", "tablets", "hygiene", "accessories"]
+    category: Literal["phones", "watches", "audio", "tablets", "hygiene", "accessories"]
     price: float
+    currency: str = "INR"
     purchaseDate: str
     deliveryDate: str
     serial: str
     warrantyMonths: int
     invoiceNumber: str
     expectedParts: list[str]
-    totalOrdersByCustomer: int
+    totalOrdersByCustomer: int = 1
 
 
 class PolicyRule(BaseModel):
-    category: Literal["phones", "audio", "tablets", "hygiene", "accessories"]
+    category: Literal["phones", "watches", "audio", "tablets", "hygiene", "accessories"]
     label: str
     returnWindowDays: int
     allowChangeOfMind: bool
@@ -75,6 +77,7 @@ class ExtractedInvoiceData(BaseModel):
     serial: Optional[str] = None
     product: Optional[str] = None
     totalAmount: Optional[float] = None
+    currency: str = "INR"
     purchaseDate: Optional[str] = None
 
 
@@ -97,7 +100,7 @@ class InvoiceVerificationResult(BaseModel):
 
 
 class ReturnRequest(BaseModel):
-    orderId: str = Field(..., min_length=1)
+    orderId: Optional[str] = None
     customerId: str = Field(default="")
     reason: ReturnReason
     description: str = Field(..., min_length=5, max_length=1500)
@@ -126,6 +129,8 @@ class DamageResult(BaseModel):
     severity: int = Field(..., ge=0, le=10)
     missingParts: list[str]
     descriptionMatchesImage: bool
+    detectedProduct: Optional[str] = None
+    productMatchesInvoice: bool = True
     summary: str
     source: Literal["gemini", "mock_fallback", "mock_forced"]
 
@@ -219,7 +224,7 @@ class DecisionPatchPayload(BaseModel):
 
 
 class InvoiceVerifyPayload(BaseModel):
-    orderId: str = Field(..., min_length=1)
+    orderId: Optional[str] = None
     invoiceNumber: Optional[str] = None
     invoiceDataUrl: str = Field(..., min_length=10)
     invoiceFileName: Optional[str] = None

@@ -110,7 +110,7 @@ export function CaseDetailClient({ initialCase }: { initialCase: ReturnCase }) {
           <div>
             <div className="text-xs text-ink-tertiary">Order value</div>
             <div className="font-mono text-sm font-semibold text-ink tabular-nums">
-              {formatCurrency(data.order?.price || 0)}
+              {formatCurrency(data.order?.price || 0, data.order?.currency || "INR")}
             </div>
           </div>
           <div className="h-7 w-px bg-rule" aria-hidden="true" />
@@ -226,11 +226,15 @@ export function CaseDetailClient({ initialCase }: { initialCase: ReturnCase }) {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-ink-tertiary">Missing parts</dt>
-                  <dd className="mt-0.5 font-medium text-ink">
-                    {data.damage.missingParts.length > 0
-                      ? data.damage.missingParts.join(", ")
-                      : "None reported"}
+                  <dt className="text-ink-tertiary">Invoice product</dt>
+                  <dd
+                    className={`mt-0.5 font-semibold ${
+                      data.damage.productMatchesInvoice !== false ? "text-ok" : "text-bad"
+                    }`}
+                  >
+                    {data.damage.productMatchesInvoice !== false
+                      ? "Matched"
+                      : `Mismatch (${data.damage.detectedProduct || "other"})`}
                   </dd>
                 </div>
                 <div className="col-span-2 pt-1">
@@ -468,6 +472,7 @@ export function CaseDetailClient({ initialCase }: { initialCase: ReturnCase }) {
             <NetValueChart
               options={data.recommendation.options}
               selectedAction={data.recommendation.action}
+              currency={data.order?.currency || "INR"}
             />
           </div>
           <div className="mt-auto px-4 pb-4">
@@ -492,13 +497,13 @@ export function CaseDetailClient({ initialCase }: { initialCase: ReturnCase }) {
                         {labelAction(opt.action)}
                       </td>
                       <td className="px-2 py-2 text-right font-mono text-ink-secondary tabular-nums">
-                        {formatCurrency(opt.expectedResale)}
+                        {formatCurrency(opt.expectedResale, data.order?.currency || "INR")}
                       </td>
                       <td className="px-2 py-2 text-right font-mono text-ink-secondary tabular-nums">
-                        -{formatCurrency(opt.processingCost)}
+                        -{formatCurrency(opt.processingCost, data.order?.currency || "INR")}
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-ink tabular-nums">
-                        {formatCurrency(opt.netValue)}
+                        {formatCurrency(opt.netValue, data.order?.currency || "INR")}
                       </td>
                     </tr>
                   );

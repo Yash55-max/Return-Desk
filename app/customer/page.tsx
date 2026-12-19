@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { CustomerPortal } from "@frontend/components/customer-portal";
 import {
   getServerCustomerReturns,
-  getServerOrders,
   getServerSession,
 } from "@frontend/lib/api-server";
 
@@ -13,12 +12,7 @@ export default async function CustomerPortalPage() {
   if (!user) redirect("/customer/login");
   if (user.role !== "customer") redirect("/customer/login?error=role");
 
-  const [orders, myReturns] = await Promise.all([
-    getServerOrders(),
-    getServerCustomerReturns(),
-  ]);
+  const myReturns = await getServerCustomerReturns();
 
-  return (
-    <CustomerPortal user={user} orders={orders} initialReturns={myReturns} />
-  );
+  return <CustomerPortal user={user} initialReturns={myReturns} />;
 }

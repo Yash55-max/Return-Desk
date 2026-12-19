@@ -260,7 +260,9 @@ export function DashboardClient({ initialCases }: { initialCases: ReturnCase[] }
                         <ActionTag action={c.recommendation.action} />
                       </td>
                       <td className="px-3 py-3 text-right font-mono text-xs font-semibold text-ink tabular-nums">
-                        {c.status === "rejected" ? "—" : formatCurrency(topNet)}
+                        {c.status === "rejected"
+                          ? "—"
+                          : formatCurrency(topNet, c.order?.currency || "INR")}
                       </td>
                       <td className="px-3 py-3">
                         <StatusBadge status={c.status} />

@@ -86,11 +86,9 @@ export function listPublicDemoAccounts(role: UserRole): Array<{
 }> {
   if (role === "customer") {
     return [
-      { email: "maya.chen@example.com", name: "Maya Chen", customerId: "CUST-201", hint: "ORD-1041 · Apex Phone 9 Pro" },
-      { email: "devon.b@example.com", name: "Devon Brooks", customerId: "CUST-202", hint: "ORD-1042 · Apex Phone 9 Ultra" },
-      { email: "priya.nair@example.com", name: "Priya Nair", customerId: "CUST-203", hint: "ORD-1043 · SonicQ Headphones" },
-      { email: "luis.ortega@example.com", name: "Luis Ortega", customerId: "CUST-204", hint: "ORD-1044 · SlateTab Air 11" },
-      { email: "tyler.grant@example.com", name: "Tyler Grant", customerId: "CUST-205", hint: "ORD-1045 · PulseMini Speaker" },
+      { email: "maya.chen@example.com", name: "Maya Chen", customerId: "CUST-201", hint: "Customer account" },
+      { email: "devon.b@example.com", name: "Devon Brooks", customerId: "CUST-202", hint: "Customer account" },
+      { email: "priya.nair@example.com", name: "Priya Nair", customerId: "CUST-203", hint: "Customer account" },
     ];
   }
   return [
