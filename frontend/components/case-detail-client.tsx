@@ -392,7 +392,14 @@ export function CaseDetailClient({ initialCase }: { initialCase: ReturnCase }) {
                   <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
                 )}
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-ink">{chk.rule}</div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-ink">{chk.rule}</span>
+                    {chk.source && (
+                      <span className="rounded-sm bg-canvas px-1.5 py-0.5 text-[10px] font-medium text-ink-tertiary">
+                        {chk.source}
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-0.5 text-xs leading-5 text-ink-secondary">
                     {chk.detail}
                   </div>
@@ -400,9 +407,42 @@ export function CaseDetailClient({ initialCase }: { initialCase: ReturnCase }) {
               </li>
             ))}
           </ul>
-          <div className="bg-canvas px-5 py-3.5 text-xs leading-5 text-ink-secondary">
-            <span className="font-semibold text-ink">Policy clause: </span>
-            {data.eligibility.policyClause}
+          <div className="space-y-2 bg-canvas px-5 py-3.5 text-xs leading-5 text-ink-secondary">
+            <div>
+              <span className="font-semibold text-ink">Policy clause: </span>
+              {data.eligibility.policyClause}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-tertiary">
+              {data.eligibility.resolutionMode && (
+                <span>
+                  Resolution:{" "}
+                  <strong className="text-ink-secondary">
+                    {data.eligibility.resolutionMode.replaceAll("_", " ")}
+                  </strong>
+                </span>
+              )}
+              {data.eligibility.grievanceAckHours && data.eligibility.grievanceResolveDays && (
+                <span>
+                  Grievance SLA: {data.eligibility.grievanceAckHours}h ack ·{" "}
+                  {data.eligibility.grievanceResolveDays}d resolve
+                </span>
+              )}
+            </div>
+            {data.eligibility.policySources && data.eligibility.policySources.length > 0 && (
+              <div className="flex flex-wrap gap-x-3 gap-y-1 pt-0.5 text-[11px]">
+                {data.eligibility.policySources.map((ref) => (
+                  <a
+                    key={ref.url}
+                    href={ref.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-rule underline-offset-2 hover:text-ink"
+                  >
+                    {ref.title}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

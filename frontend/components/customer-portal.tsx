@@ -650,10 +650,43 @@ export function CustomerPortal({
                   <strong className="text-ink">Inspection summary: </strong>
                   {latestResult.damageSummary}
                 </p>
-                <p className="rounded-sm bg-canvas px-3 py-2 text-xs leading-5 text-ink-secondary">
-                  <strong className="text-ink">Policy reference: </strong>
-                  {latestResult.policyClause}
-                </p>
+                <div className="space-y-2 rounded-sm bg-canvas px-3 py-2.5 text-xs leading-5 text-ink-secondary">
+                  <p>
+                    <strong className="text-ink">Policy reference: </strong>
+                    {latestResult.policyClause}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-tertiary">
+                    {latestResult.resolutionMode && (
+                      <span>
+                        Resolution:{" "}
+                        <strong className="text-ink-secondary">
+                          {latestResult.resolutionMode.replaceAll("_", " ")}
+                        </strong>
+                      </span>
+                    )}
+                    {latestResult.grievanceAckHours && latestResult.grievanceResolveDays && (
+                      <span>
+                        Grievance SLA: {latestResult.grievanceAckHours}h ack ·{" "}
+                        {latestResult.grievanceResolveDays}d resolve
+                      </span>
+                    )}
+                  </div>
+                  {latestResult.policySources && latestResult.policySources.length > 0 && (
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+                      {latestResult.policySources.map((ref) => (
+                        <a
+                          key={ref.url}
+                          href={ref.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline decoration-rule underline-offset-2 hover:text-ink"
+                        >
+                          {ref.title}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
           )}

@@ -110,5 +110,10 @@ def to_customer_summary(c: ReturnCase) -> dict:
         "imageDataUrls": c.request.imageDataUrls,
         "timings": [t.model_dump() for t in c.timings],
         "eligibilityChecks": [chk.model_dump() for chk in c.eligibility.checks],
+        "resolutionMode": c.eligibility.resolutionMode,
+        "statutoryProtectionApplied": c.eligibility.statutoryProtectionApplied,
+        "grievanceAckHours": c.eligibility.grievanceAckHours,
+        "grievanceResolveDays": c.eligibility.grievanceResolveDays,
+        "policySources": [src.model_dump() for src in c.eligibility.policySources],
         "invoiceVerification": c.invoiceVerification.model_dump() if c.invoiceVerification else None,
     }

@@ -1,0 +1,47 @@
+{
+  "grievanceAckHours": 48,
+  "grievanceResolveDays": 30,
+  "statutoryNoRefusalReasons": ["defective", "damaged", "wrong_item"],
+  "references": {
+    "amazon_returns": {
+      "title": "Amazon India – Returns Policy",
+      "source": "Amazon India",
+      "url": "https://www.amazon.in/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKWX7"
+    },
+    "amazon_support": {
+      "title": "Amazon Customer Service",
+      "source": "Amazon India",
+      "url": "https://www.amazon.in/gp/help/customer/display.html"
+    },
+    "flipkart_returns": {
+      "title": "Flipkart – Product Returns Process",
+      "source": "Flipkart",
+      "url": "https://www.flipkart.com/pages/returnpolicy"
+    },
+    "flipkart_help": {
+      "title": "Flipkart Help Centre",
+      "source": "Flipkart",
+      "url": "https://www.flipkart.com/helpcentre"
+    },
+    "ecommerce_rules_2020": {
+      "title": "Consumer Protection (E-Commerce) Rules, 2020 (PDF)",
+      "source": "Govt. of India",
+      "url": "https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf"
+    },
+    "consumer_protection_act_2019": {
+      "title": "Consumer Protection Act, 2019",
+      "source": "India Code",
+      "url": "https://www.indiacode.nic.in/"
+    },
+    "dept_consumer_affairs": {
+      "title": "Department of Consumer Affairs",
+      "source": "Govt. of India",
+      "url": "https://consumeraffairs.gov.in/"
+    },
+    "national_consumer_helpline": {
+      "title": "National Consumer Helpline",
+      "source": "Govt. of India",
+      "url": "https://consumerhelpline.gov.in/"
+    }
+  }
+}

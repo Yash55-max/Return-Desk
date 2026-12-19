@@ -35,6 +35,17 @@ export interface Order {
   totalOrdersByCustomer: number;
 }
 
+export type ResolutionMode =
+  | "replacement_only"
+  | "return_or_replacement"
+  | "refund_if_oos";
+
+export interface PolicyReference {
+  title: string;
+  source: string;
+  url: string;
+}
+
 export interface PolicyRule {
   category: Order["category"];
   label: string;
@@ -43,6 +54,15 @@ export interface PolicyRule {
   requiresOriginalParts: boolean;
   clauseText: string;
   restockFeePercent: number;
+  amazonWindowDays?: number | null;
+  flipkartWindowDays?: number | null;
+  damageReportWindowHours?: number | null;
+  requiresServiceCenterCheck?: boolean;
+  requiresDeviceReset?: boolean;
+  openBoxDeliveryEligible?: boolean;
+  resolutionMode?: ResolutionMode;
+  statutoryBasis?: string;
+  sourceKeys?: string[];
 }
 
 export interface HistoryReturn {
@@ -103,12 +123,18 @@ export interface EligibilityCheck {
   passed: boolean;
   severity: "pass" | "soft" | "hard";
   detail: string;
+  source?: string | null;
 }
 
 export interface EligibilityResult {
   verdict: Eligibility;
   checks: EligibilityCheck[];
   policyClause: string;
+  resolutionMode?: ResolutionMode;
+  statutoryProtectionApplied?: boolean;
+  grievanceAckHours?: number;
+  grievanceResolveDays?: number;
+  policySources?: PolicyReference[];
 }
 
 export interface DamageResult {

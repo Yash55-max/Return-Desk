@@ -118,16 +118,33 @@ def _fallback_report(
         else "- No fraud flags triggered."
     )
     next_step = (
-        "Generate return label and queue item for assigned processing bay."
+        (
+            "Issue replacement/return authorization and queue item for assigned processing bay."
+            if eligibility.resolutionMode == "replacement_only"
+            else "Generate return label and queue item for assigned processing bay."
+        )
         if status == "auto_approved"
-        else "Notify customer with cited policy clause."
+        else (
+            f"Notify customer with cited policy clause. Note grievance SLA under E-Commerce Rules, 2020: "
+            f"acknowledge disputes within {eligibility.grievanceAckHours}h and resolve within "
+            f"{eligibility.grievanceResolveDays} days (National Consumer Helpline: consumerhelpline.gov.in)."
+        )
         if status == "rejected"
-        else "Complete human verification before releasing refund credit."
+        else (
+            f"Complete human verification before releasing replacement/refund "
+            f"(grievance SLA: {eligibility.grievanceAckHours}h ack / {eligibility.grievanceResolveDays}d resolve)."
+        )
+    )
+    resolution_text = eligibility.resolutionMode.replace("_", " ")
+    statutory_note = (
+        " Statutory Rule 6 protection applies (defective/damaged/wrong item)."
+        if eligibility.statutoryProtectionApplied
+        else ""
     )
     return "\n".join(
         [
             "## Summary",
-            f"Invoice `{order.invoiceNumber}` ({order.product}, {sym}{order.price:,.2f}) routed to **{status.replace('_', ' ')}**. Eligibility: **{eligibility.verdict.replace('_', ' ')}**.",
+            f"Invoice `{order.invoiceNumber}` ({order.product}, {sym}{order.price:,.2f}) routed to **{status.replace('_', ' ')}**. Eligibility: **{eligibility.verdict.replace('_', ' ')}** ({resolution_text}).{statutory_note}",
             "",
             "## Evidence",
             f"- Vision inspection: {damage.damageType} (severity **{damage.severity}/10**), claim matches photo: **{'Yes' if damage.descriptionMatchesImage else 'No'}**, product matches invoice: **{'Yes' if damage.productMatchesInvoice else 'No'}**.",

@@ -7,6 +7,7 @@ from app.models import (
     CaseStatus,
     HistoryReturn,
     Order,
+    PolicyReference,
     PolicyRule,
     ReturnCase,
     StaffDecision,
@@ -19,6 +20,11 @@ _ORDERS: list[Order] = [
 _POLICIES: list[PolicyRule] = [
     PolicyRule.model_validate(x) for x in json.loads((DATA_DIR / "policies.json").read_text())
 ]
+_POLICY_REFS_RAW: dict = json.loads((DATA_DIR / "policy_references.json").read_text())
+_POLICY_REFS: dict[str, PolicyReference] = {
+    k: PolicyReference.model_validate(v)
+    for k, v in _POLICY_REFS_RAW.get("references", {}).items()
+}
 _HISTORY: list[HistoryReturn] = [
     HistoryReturn.model_validate(x) for x in json.loads((DATA_DIR / "history.json").read_text())
 ]
@@ -54,6 +60,22 @@ def get_policy_for_category(category: str) -> PolicyRule:
         if p.category == category:
             return p
     return _POLICIES[0]
+
+
+def get_policy_references(keys: list[str] | None = None) -> list[PolicyReference]:
+    if not keys:
+        return list(_POLICY_REFS.values())
+    return [_POLICY_REFS[k] for k in keys if k in _POLICY_REFS]
+
+
+def get_statutory_config() -> dict:
+    return {
+        "grievanceAckHours": int(_POLICY_REFS_RAW.get("grievanceAckHours", 48)),
+        "grievanceResolveDays": int(_POLICY_REFS_RAW.get("grievanceResolveDays", 30)),
+        "statutoryNoRefusalReasons": list(
+            _POLICY_REFS_RAW.get("statutoryNoRefusalReasons", ["defective", "damaged", "wrong_item"])
+        ),
+    }
 
 
 def get_history() -> list[HistoryReturn]:

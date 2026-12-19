@@ -196,6 +196,11 @@ export interface CustomerReturnSummary {
   imageDataUrls: string[];
   timings: ReturnCase["timings"];
   eligibilityChecks: ReturnCase["eligibility"]["checks"];
+  resolutionMode?: ReturnCase["eligibility"]["resolutionMode"];
+  statutoryProtectionApplied?: boolean;
+  grievanceAckHours?: number;
+  grievanceResolveDays?: number;
+  policySources?: ReturnCase["eligibility"]["policySources"];
   invoiceVerification?: ReturnCase["invoiceVerification"];
 }
 

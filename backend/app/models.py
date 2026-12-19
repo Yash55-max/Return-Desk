@@ -47,6 +47,15 @@ class Order(BaseModel):
     totalOrdersByCustomer: int = 1
 
 
+class PolicyReference(BaseModel):
+    title: str
+    source: str
+    url: str
+
+
+ResolutionMode = Literal["replacement_only", "return_or_replacement", "refund_if_oos"]
+
+
 class PolicyRule(BaseModel):
     category: Literal["phones", "watches", "audio", "tablets", "hygiene", "accessories"]
     label: str
@@ -55,6 +64,15 @@ class PolicyRule(BaseModel):
     requiresOriginalParts: bool
     clauseText: str
     restockFeePercent: float
+    amazonWindowDays: Optional[int] = None
+    flipkartWindowDays: Optional[int] = None
+    damageReportWindowHours: Optional[int] = None
+    requiresServiceCenterCheck: bool = False
+    requiresDeviceReset: bool = False
+    openBoxDeliveryEligible: bool = False
+    resolutionMode: ResolutionMode = "return_or_replacement"
+    statutoryBasis: str = ""
+    sourceKeys: list[str] = Field(default_factory=list)
 
 
 class HistoryReturn(BaseModel):
@@ -116,12 +134,18 @@ class EligibilityCheck(BaseModel):
     passed: bool
     severity: Literal["pass", "soft", "hard"]
     detail: str
+    source: Optional[str] = None
 
 
 class EligibilityResult(BaseModel):
     verdict: Eligibility
     checks: list[EligibilityCheck]
     policyClause: str
+    resolutionMode: ResolutionMode = "return_or_replacement"
+    statutoryProtectionApplied: bool = False
+    grievanceAckHours: int = 48
+    grievanceResolveDays: int = 30
+    policySources: list[PolicyReference] = Field(default_factory=list)
 
 
 class DamageResult(BaseModel):
