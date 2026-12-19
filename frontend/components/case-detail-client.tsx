@@ -192,6 +192,24 @@ export function CaseDetailClient({ initialCase }: { initialCase: ReturnCase }) {
                 </div>
               </div>
 
+              {data.invoiceVerification && (
+                <div
+                  className={`flex items-start gap-2 rounded-sm px-3.5 py-2.5 text-xs ${
+                    data.invoiceVerification.verified
+                      ? "bg-ok-soft text-ok"
+                      : "bg-bad-soft text-bad"
+                  }`}
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <div>
+                    <span className="font-semibold">
+                      Invoice {data.invoiceVerification.verified ? "verified" : "mismatch"}:
+                    </span>{" "}
+                    {data.invoiceVerification.summary}
+                  </div>
+                </div>
+              )}
+
               <p className="text-sm leading-5 text-ink-secondary">
                 {data.damage.summary}
               </p>

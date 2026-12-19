@@ -1,19 +1,14 @@
 import { redirect } from "next/navigation";
 import { DashboardClient } from "@frontend/components/dashboard-client";
-import { getSessionUser } from "@backend/services/auth";
-import { listCases } from "@backend/services/db";
+import { getServerRetailerCases, getServerSession } from "@frontend/lib/api-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function RetailerPortalPage() {
-  const user = await getSessionUser();
-  if (!user) {
-    redirect("/retailer/login");
-  }
-  if (user.role !== "retailer") {
-    redirect("/retailer/login?error=role");
-  }
+  const user = await getServerSession();
+  if (!user) redirect("/retailer/login");
+  if (user.role !== "retailer") redirect("/retailer/login?error=role");
 
-  const cases = listCases();
+  const cases = await getServerRetailerCases();
   return <DashboardClient initialCases={cases} />;
 }

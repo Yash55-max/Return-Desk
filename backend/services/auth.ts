@@ -198,6 +198,7 @@ export interface CustomerReturnSummary {
   imageDataUrls: string[];
   timings: ReturnCase["timings"];
   eligibilityChecks: ReturnCase["eligibility"]["checks"];
+  invoiceVerification?: ReturnCase["invoiceVerification"];
 }
 
 export function toCustomerSummary(c: ReturnCase): CustomerReturnSummary {

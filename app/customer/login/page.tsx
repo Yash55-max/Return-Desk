@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { LoginCard } from "@frontend/components/login-card";
-import { getSessionUser, listPublicDemoAccounts } from "@backend/services/auth";
+import { getServerSession } from "@frontend/lib/api-server";
+import { listPublicDemoAccounts } from "@backend/services/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export default async function CustomerLoginPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const user = await getSessionUser();
+  const user = await getServerSession();
   if (user?.role === "customer") {
     redirect("/customer");
   }
@@ -19,7 +20,7 @@ export default async function CustomerLoginPage({
     <LoginCard
       role="customer"
       title="Customer sign in"
-      subtitle="Submit a return request, upload product photos, and track your status."
+      subtitle="Upload your invoice and product photos to request a return and track status."
       redirectTo="/customer"
       demoAccounts={listPublicDemoAccounts("customer")}
       demoPassword="customer123"

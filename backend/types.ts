@@ -57,6 +57,34 @@ export interface HistoryReturn {
   reason: string;
 }
 
+export interface ExtractedInvoiceData {
+  invoiceNumber?: string | null;
+  orderId?: string | null;
+  customerName?: string | null;
+  serial?: string | null;
+  product?: string | null;
+  totalAmount?: number | null;
+  purchaseDate?: string | null;
+}
+
+export interface InvoiceFieldCheck {
+  field: string;
+  label: string;
+  expected: string;
+  extracted?: string | null;
+  matched: boolean;
+  required: boolean;
+}
+
+export interface InvoiceVerificationResult {
+  verified: boolean;
+  source: "gemini" | "pdf_text" | "mock_fallback";
+  fileName?: string | null;
+  summary: string;
+  extracted: ExtractedInvoiceData;
+  checks: InvoiceFieldCheck[];
+}
+
 export interface ReturnRequest {
   orderId: string;
   customerId: string;
@@ -64,6 +92,8 @@ export interface ReturnRequest {
   description: string;
   imageDataUrls: string[];
   invoiceNumber?: string;
+  invoiceDataUrl?: string;
+  invoiceFileName?: string;
   demoScenario?: "A" | "B" | "C" | "D" | "E";
 }
 
@@ -137,7 +167,7 @@ export interface StaffDecision {
 }
 
 export interface StageTiming {
-  stage: "intake" | "eligibility" | "damage" | "fraud" | "decision";
+  stage: "invoice" | "intake" | "eligibility" | "damage" | "fraud" | "decision";
   label: string;
   durationMs: number;
   outcome: string;
@@ -148,6 +178,7 @@ export interface ReturnCase {
   createdAt: string;
   request: ReturnRequest;
   order?: Order;
+  invoiceVerification?: InvoiceVerificationResult | null;
   eligibility: EligibilityResult;
   damage: DamageResult;
   fraud: FraudResult;

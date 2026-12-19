@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Public_Sans } from "next/font/google";
 import { TopNav } from "@frontend/components/top-nav";
-import { getSessionUser } from "@backend/services/auth";
+import { getServerSession } from "@frontend/lib/api-server";
 import "@frontend/styles/globals.css";
 
 const publicSans = Public_Sans({
@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "ReturnDesk — Smart Returns & Refund Triage",
   description:
-    "Separate customer return submission portal and retailer triage workbench.",
+    "Separate customer return submission portal with invoice verification and retailer triage workbench powered by Python FastAPI.",
 };
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getSessionUser();
+  const user = await getServerSession();
 
   return (
     <html

@@ -8,3 +8,6 @@ next-env.d.ts
 .impeccable/review
 WhatsApp Unknown*
 *.zip
+backend/.venv
+__pycache__
+*.pyc
