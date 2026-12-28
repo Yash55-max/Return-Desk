@@ -10,6 +10,7 @@ from app.models import (
     MatchedImageInfo,
     Order,
     ReturnRequest,
+    VideoAnalysisResult,
 )
 from app.services.anomaly import score_return_anomaly
 from app.services.db import get_history, list_cases, list_orders
@@ -65,6 +66,7 @@ def run_fraud_detection(
     invoice_mismatch: bool,
     invoice_verification: Optional[InvoiceVerificationResult] = None,
     now: datetime | None = None,
+    video_analysis: Optional[VideoAnalysisResult] = None,
 ) -> FraudResult:
     now_utc = _ensure_utc(now) if now else datetime.now(timezone.utc)
     history = get_history()
@@ -390,6 +392,80 @@ def run_fraud_detection(
                 )
             )
 
+    # 8b. Video Proof Fraud & AI-Generated Detection flags (from Gemini video forensics)
+    if video_analysis is not None:
+        if video_analysis.aiGeneratedSuspected:
+            conf_pct = int(round(video_analysis.aiGeneratedConfidence * 100))
+            artifacts_note = (
+                f" Clues: {'; '.join(video_analysis.aiArtifacts[:3])}."
+                if video_analysis.aiArtifacts
+                else ""
+            )
+            flags.append(
+                FraudFlag(
+                    code="VIDEO_AI_GENERATED",
+                    weight=40,
+                    detail=f"Video proof looks AI-generated or synthetic ({conf_pct}% confidence).{artifacts_note}",
+                )
+            )
+
+        if not video_analysis.unboxingContinuous or video_analysis.tamperingIndicators:
+            tamper_note = (
+                "; ".join(video_analysis.tamperingIndicators[:3])
+                if video_analysis.tamperingIndicators
+                else "suspicious jump cuts or non-continuous unboxing"
+            )
+            flags.append(
+                FraudFlag(
+                    code="VIDEO_TAMPERED_OR_CUT",
+                    weight=35,
+                    detail=f"Video tampering indicator: {tamper_note}.",
+                )
+            )
+
+        if not video_analysis.matchesClaim or not video_analysis.productMatchesInvoice:
+            mismatch_parts: list[str] = []
+            if not video_analysis.matchesClaim:
+                mismatch_parts.append("video does not match customer's claim")
+            if not video_analysis.productMatchesInvoice:
+                mismatch_parts.append(
+                    f'video shows "{video_analysis.detectedProduct or "a different product"}" instead of "{order.product}"'
+                )
+            flags.append(
+                FraudFlag(
+                    code="VIDEO_CLAIM_MISMATCH",
+                    weight=30,
+                    detail=f"Video mismatch: {'; '.join(mismatch_parts)}.",
+                )
+            )
+
+        if not video_analysis.productPresent and not any(f.code == "EMPTY_BOX_DETECTED" for f in flags):
+            flags.append(
+                FraudFlag(
+                    code="EMPTY_BOX_DETECTED",
+                    weight=45,
+                    detail="Empty-box indicator: product is not visible in the uploaded video proof.",
+                )
+            )
+
+        vid_serial_norm = _norm_serial(video_analysis.detectedSerial)
+        if (
+            order_serial_norm
+            and vid_serial_norm
+            and order_serial_norm != vid_serial_norm
+            and not any(f.code == "SERIAL_PHOTO_MISMATCH" for f in flags)
+        ):
+            flags.append(
+                FraudFlag(
+                    code="SERIAL_PHOTO_MISMATCH",
+                    weight=40,
+                    detail=(
+                        f'Serial/IMEI read from video ("{video_analysis.detectedSerial}") does not match '
+                        f'order record ("{order.serial}").'
+                    ),
+                )
+            )
+
     # 9. Explainable Isolation Forest Anomaly Score (advisory — rules remain primary decision)
     price_inr = order.price * 85.0 if currency == "USD" else order.price
     hard_mismatch_count = sum(
@@ -401,6 +477,9 @@ def run_fraud_detection(
             "SERIAL_PHOTO_MISMATCH",
             "INVOICE_TAMPERED",
             "INVOICE_MISMATCH",
+            "VIDEO_AI_GENERATED",
+            "VIDEO_TAMPERED_OR_CUT",
+            "VIDEO_CLAIM_MISMATCH",
         )
         if any(f.code == flag_code for f in flags)
     )

@@ -71,7 +71,7 @@ export function TopNav({ user }: { user: SessionUser | null }) {
                 href={user.role === "retailer" ? "/retailer" : "/customer"}
                 className="text-sm font-medium text-ink transition-colors hover:text-accent-ink"
               >
-                {user.role === "retailer" ? "Triage Queue" : "My Returns"}
+                {user.role === "retailer" ? "Return Queue" : "My Returns"}
               </Link>
               <Link
                 href="/"
@@ -205,7 +205,7 @@ export function TopNav({ user }: { user: SessionUser | null }) {
                   onClick={() => setMobileOpen(false)}
                   className="block rounded-md px-3 py-2.5 text-sm font-medium text-ink hover:bg-mint"
                 >
-                  {user.role === "retailer" ? "Triage Queue" : "My Returns"}
+                  {user.role === "retailer" ? "Return Queue" : "My Returns"}
                 </Link>
                 <button
                   type="button"

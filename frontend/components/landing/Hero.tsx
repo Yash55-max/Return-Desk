@@ -158,7 +158,7 @@ export function Hero() {
                       <span className="font-mono text-ink">Unique</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-ink-secondary">Disposition</span>
+                      <span className="text-ink-secondary">Next step</span>
                       <span className="font-semibold text-ink">Repair</span>
                     </div>
                   </div>

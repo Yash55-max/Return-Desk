@@ -271,10 +271,12 @@ def init_db() -> None:
                 cur.execute(
                     """
                     INSERT INTO users (
-                      id, email, password_hash, name, role, is_super_admin, customer_id, title
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                      id, email, password_hash, name, role, is_super_admin, customer_id, title, business_name
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                     ON CONFLICT (email) DO UPDATE SET
-                      is_super_admin = EXCLUDED.is_super_admin
+                      is_super_admin = EXCLUDED.is_super_admin,
+                      business_name = COALESCE(EXCLUDED.business_name, users.business_name),
+                      title = COALESCE(EXCLUDED.title, users.title)
                     """,
                     (
                         acc["id"],
@@ -285,6 +287,7 @@ def init_db() -> None:
                         bool(acc.get("isSuperAdmin", False)),
                         acc.get("customerId"),
                         acc.get("title"),
+                        acc.get("businessName"),
                     ),
                 )
         conn.commit()

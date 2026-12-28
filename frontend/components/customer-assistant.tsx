@@ -74,13 +74,13 @@ export function CustomerAssistant({
       }
     } else if (q.includes("start") || q.includes("upload") || q.includes("invoice") || q.includes("new") || q.includes("file") || q.includes("submit")) {
       onNavigate("start-return");
-      botText = "Opened Start a return. Fill in all mandatory (*) fields: Purchase invoice, Reason, Description, and at least 1 Product photo before submitting.";
+      botText = "Opened Start a return. Fill in all required (*) fields: Purchase invoice, Reason, Description, and at least 1 Product photo before submitting.";
     } else if (q.includes("progress") || q.includes("verify") || q.includes("verification") || q.includes("check")) {
       onNavigate("verification-progress");
       botText = "Opened Verification progress where you can watch each live invoice, photo, policy, and fraud check.";
     } else if (q.includes("policy") || q.includes("right") || q.includes("rule") || q.includes("window") || q.includes("refund")) {
       onNavigate("return-policy");
-      botText = "Opened Policies & buyer rights (Rule 6 non-refusal protection, 7–10 day windows, 48h damage reporting, and 48h/30d grievance SLA).";
+      botText = "Opened Policies & buyer rights (Rule 6 protection, 7–10 day windows, 48h damage reports, and 48h reply / 30d fix times).";
     } else if (q.includes("account") || q.includes("profile") || q.includes("address") || q.includes("email") || q.includes("id")) {
       onNavigate("account-profile");
       botText = "Opened Account details with your registered Customer ID, email, phone, and pickup address.";

@@ -1,6 +1,7 @@
 from __future__ import annotations
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from typing import Optional
 from fastapi import Cookie, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response as FastAPIResponse
@@ -65,6 +66,7 @@ from app.services.intelligence import (
 )
 from app.services.invoice_verifier import verify_uploaded_invoice_and_resolve_order
 from app.services.pipeline import InvoiceVerificationError, run_pipeline
+from app.services.rate_limit import client_ip, enforce_rate_limit
 
 
 @asynccontextmanager
@@ -129,7 +131,16 @@ def _set_session_cookie(response: Response, user: SessionUser) -> None:
 
 
 @app.post("/api/auth/login")
-def login(payload: LoginPayload, response: Response):
+def login(payload: LoginPayload, request: Request, response: Response):
+    limited = enforce_rate_limit(
+        bucket="auth_login",
+        subject=client_ip(request),
+        limit=10,
+        window_seconds=60,
+        label="sign in",
+    )
+    if limited:
+        return limited
     user = authenticate_user(payload.email, payload.password, payload.role)
     if not user:
         msg = (
@@ -144,7 +155,16 @@ def login(payload: LoginPayload, response: Response):
 
 
 @app.post("/api/auth/register/customer", status_code=201)
-def register_customer_endpoint(payload: CustomerRegisterPayload, response: Response):
+def register_customer_endpoint(payload: CustomerRegisterPayload, request: Request, response: Response):
+    limited = enforce_rate_limit(
+        bucket="auth_register",
+        subject=client_ip(request),
+        limit=5,
+        window_seconds=60,
+        label="account sign up",
+    )
+    if limited:
+        return limited
     try:
         user = register_customer(payload)
     except DuplicateEmailError as exc:
@@ -156,7 +176,16 @@ def register_customer_endpoint(payload: CustomerRegisterPayload, response: Respo
 
 
 @app.post("/api/auth/register/retailer", status_code=201)
-def register_retailer_endpoint(payload: RetailerRegisterPayload, response: Response):
+def register_retailer_endpoint(payload: RetailerRegisterPayload, request: Request, response: Response):
+    limited = enforce_rate_limit(
+        bucket="auth_register",
+        subject=client_ip(request),
+        limit=5,
+        window_seconds=60,
+        label="account sign up",
+    )
+    if limited:
+        return limited
     try:
         user = register_retailer(payload)
     except DuplicateEmailError as exc:
@@ -196,9 +225,19 @@ def status(returndesk_session: str | None = Cookie(default=None)):
 @app.post("/api/invoices/verify")
 async def verify_invoice(
     payload: InvoiceVerifyPayload,
+    request: Request,
     returndesk_session: str | None = Cookie(default=None),
 ):
-    _require_user(returndesk_session)
+    user = _require_user(returndesk_session)
+    limited = enforce_rate_limit(
+        bucket="invoice_verify",
+        subject=user.id or client_ip(request),
+        limit=15,
+        window_seconds=60,
+        label="invoice checks",
+    )
+    if limited:
+        return limited
     _, result = await verify_uploaded_invoice_and_resolve_order(
         invoice_data_url=payload.invoiceDataUrl,
         invoice_file_name=payload.invoiceFileName,
@@ -211,12 +250,32 @@ async def verify_invoice(
     )
 
 
+def _is_global_retailer(user: SessionUser) -> bool:
+    return bool(user.isSuperAdmin)
+
+
+def _notification_recipient(user: SessionUser) -> Optional[str]:
+    if user.role == "customer":
+        return user.customerId
+    if user.role == "retailer":
+        return user.id
+    return None
+
+
 @app.get("/api/returns")
 def get_returns(returndesk_session: str | None = Cookie(default=None)):
     user = _require_user(returndesk_session)
     all_cases = list_cases()
     if user.role == "retailer":
-        return {"cases": [c.model_dump() for c in all_cases]}
+        if _is_global_retailer(user):
+            return {"cases": [c.model_dump() for c in all_cases]}
+        scoped = [
+            c.model_dump()
+            for c in all_cases
+            if (c.retailerId and c.retailerId == user.id)
+            or (c.retailerEmail and c.retailerEmail.lower() == user.email.lower())
+        ]
+        return {"cases": scoped}
     own = [to_customer_summary(c) for c in all_cases if c.request.customerId == user.customerId]
     return {"cases": own}
 
@@ -224,9 +283,19 @@ def get_returns(returndesk_session: str | None = Cookie(default=None)):
 @app.post("/api/returns")
 async def create_return(
     payload: ReturnRequest,
+    request: Request,
     returndesk_session: str | None = Cookie(default=None),
 ):
     user = _require_user(returndesk_session)
+    limited = enforce_rate_limit(
+        bucket="create_return",
+        subject=user.id or client_ip(request),
+        limit=10,
+        window_seconds=60,
+        label="new return requests",
+    )
+    if limited:
+        return limited
     if user.role == "customer":
         payload = payload.model_copy(update={"customerId": user.customerId or ""})
 
@@ -255,12 +324,22 @@ async def create_return(
 
     summary = to_customer_summary(created)
     if created.request.customerId:
+        store_tag = f" ({created.storeName})" if created.storeName else ""
         create_customer_notification(
             customer_id=created.request.customerId,
             case_id=created.id,
             kind="case_created",
-            title=f"Return {created.id} · {created.status.replace('_', ' ')}",
+            title=f"Return {created.id}{store_tag} · {created.status.replace('_', ' ')}",
             message=f"{summary['product']}: {summary['statusMessage']}",
+            status=created.status,
+        )
+    if created.retailerId:
+        create_customer_notification(
+            customer_id=created.retailerId,
+            case_id=created.id,
+            kind="retailer_new_request",
+            title=f"New return {created.id} · {created.status.replace('_', ' ')}",
+            message=f"{summary['product']} from {created.order.customerName if created.order else created.request.customerId} — risk {created.fraud.riskScore}/100 ({created.fraud.level}).",
             status=created.status,
         )
 
@@ -283,6 +362,12 @@ def get_return_detail(
         if found.request.customerId != user.customerId:
             return JSONResponse(status_code=403, content={"error": "Forbidden"})
         return to_customer_summary(found)
+    if user.role == "retailer" and not _is_global_retailer(user):
+        owns = (found.retailerId and found.retailerId == user.id) or (
+            found.retailerEmail and found.retailerEmail.lower() == user.email.lower()
+        )
+        if not owns:
+            return JSONResponse(status_code=403, content={"error": "Forbidden"})
     return found.model_dump()
 
 
@@ -290,6 +375,7 @@ def get_return_detail(
 async def patch_return_decision(
     case_id: str,
     payload: DecisionPatchPayload,
+    request: Request,
     returndesk_session: str | None = Cookie(default=None),
 ):
     user = _require_user(returndesk_session)
@@ -298,6 +384,15 @@ async def patch_return_decision(
             status_code=403,
             content={"error": "Only retailer staff can approve, reject, override, or escalate cases."},
         )
+    limited = enforce_rate_limit(
+        bucket="case_decision",
+        subject=user.id or client_ip(request),
+        limit=30,
+        window_seconds=60,
+        label="case updates",
+    )
+    if limited:
+        return limited
 
     # Enforce DB hard lock if another retailer is actively editing this case
     existing_lock = get_edit_lock(case_id)
@@ -416,12 +511,22 @@ def get_case_lock(case_id: str, returndesk_session: str | None = Cookie(default=
 @app.post("/api/returns/{case_id}/lock")
 def acquire_case_lock(
     case_id: str,
+    request: Request,
     payload: LockAcquirePayload | None = None,
     returndesk_session: str | None = Cookie(default=None),
 ):
     user = _require_user(returndesk_session)
     if user.role != "retailer":
         return JSONResponse(status_code=403, content={"error": "Retailer access required"})
+    limited = enforce_rate_limit(
+        bucket="case_lock",
+        subject=user.id or client_ip(request),
+        limit=30,
+        window_seconds=60,
+        label="edit lock requests",
+    )
+    if limited:
+        return limited
     if not get_case_by_id(case_id):
         return JSONResponse(status_code=404, content={"error": "Case not found"})
     acquired, lock = acquire_edit_lock(
@@ -501,19 +606,32 @@ def intelligence_summary(returndesk_session: str | None = Cookie(default=None)):
 
 
 @app.post("/api/intelligence/run-scenarios")
-def intelligence_run_scenarios(returndesk_session: str | None = Cookie(default=None)):
+def intelligence_run_scenarios(
+    request: Request,
+    returndesk_session: str | None = Cookie(default=None),
+):
     user = _require_user(returndesk_session)
     if user.role != "retailer":
         return JSONResponse(
             status_code=403,
             content={"error": "Only retailer staff can run scenario checks."},
         )
+    limited = enforce_rate_limit(
+        bucket="run_scenarios",
+        subject=user.id or client_ip(request),
+        limit=6,
+        window_seconds=60,
+        label="scenario runs",
+    )
+    if limited:
+        return limited
     return run_all_scenarios_probe()
 
 
 @app.get("/api/returns/{case_id}/evidence-pack.pdf")
 def download_evidence_pack(
     case_id: str,
+    request: Request,
     returndesk_session: str | None = Cookie(default=None),
 ):
     user = _require_user(returndesk_session)
@@ -522,6 +640,15 @@ def download_evidence_pack(
             status_code=403,
             content={"error": "Only retailer staff can download marketplace evidence packs."},
         )
+    limited = enforce_rate_limit(
+        bucket="evidence_pdf",
+        subject=user.id or client_ip(request),
+        limit=15,
+        window_seconds=60,
+        label="PDF downloads",
+    )
+    if limited:
+        return limited
     found = get_case_by_id(case_id)
     if not found:
         return JSONResponse(status_code=404, content={"error": "Case not found"})
@@ -536,13 +663,25 @@ def download_evidence_pack(
 
 
 @app.post("/api/channels/flipkart/sync")
-async def sync_flipkart_returns(returndesk_session: str | None = Cookie(default=None)):
+async def sync_flipkart_returns(
+    request: Request,
+    returndesk_session: str | None = Cookie(default=None),
+):
     user = _require_user(returndesk_session)
     if user.role != "retailer":
         return JSONResponse(
             status_code=403,
             content={"error": "Only retailer staff can sync marketplace returns."},
         )
+    limited = enforce_rate_limit(
+        bucket="channel_sync",
+        subject=user.id or client_ip(request),
+        limit=5,
+        window_seconds=60,
+        label="marketplace sync",
+    )
+    if limited:
+        return limited
 
     items, mode = await fetch_flipkart_returns()
     synced_cases: list[dict] = []
@@ -580,6 +719,15 @@ async def sync_flipkart_returns(returndesk_session: str | None = Cookie(default=
 
 @app.post("/api/channels/flipkart/webhook")
 async def flipkart_webhook(request: Request):
+    limited = enforce_rate_limit(
+        bucket="channel_webhook",
+        subject=client_ip(request),
+        limit=30,
+        window_seconds=60,
+        label="marketplace webhook",
+    )
+    if limited:
+        return limited
     raw_body = await request.body()
     sig = request.headers.get("X-Flipkart-Signature") or request.headers.get("X-Webhook-Signature")
     if not verify_webhook_signature(raw_body, sig):
@@ -649,9 +797,10 @@ async def flipkart_webhook(request: Request):
 @app.get("/api/notifications")
 def get_notifications(returndesk_session: str | None = Cookie(default=None)):
     user = _require_user(returndesk_session)
-    if user.role != "customer" or not user.customerId:
+    recipient = _notification_recipient(user)
+    if not recipient:
         return {"notifications": [], "unreadCount": 0}
-    items = list_customer_notifications(user.customerId)
+    items = list_customer_notifications(recipient)
     unread = sum(1 for n in items if not n["isRead"])
     return {"notifications": items, "unreadCount": unread}
 
@@ -662,8 +811,9 @@ def mark_notifications_read(
     returndesk_session: str | None = Cookie(default=None),
 ):
     user = _require_user(returndesk_session)
-    if user.role != "customer" or not user.customerId:
+    recipient = _notification_recipient(user)
+    if not recipient:
         return {"updated": 0}
     ids = payload.ids if payload else None
-    updated = mark_customer_notifications_read(user.customerId, ids)
+    updated = mark_customer_notifications_read(recipient, ids)
     return {"updated": updated}

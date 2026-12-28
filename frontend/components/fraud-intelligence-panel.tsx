@@ -201,7 +201,7 @@ export function FraudIntelligencePanel() {
 
         <div className="grid grid-cols-2 divide-y divide-rule md:grid-cols-4 md:divide-x md:divide-y-0">
           <div className="p-5">
-            <div className="text-xs text-ink-tertiary">Money saved (held / rejected)</div>
+            <div className="text-xs text-ink-tertiary">Money saved (stopped claims)</div>
             <div className="mt-1 font-mono text-xl font-semibold text-ink tabular-nums">
               {formatCurrency(impact.fraudPreventedInr, "INR")}
             </div>
@@ -210,7 +210,7 @@ export function FraudIntelligencePanel() {
             </div>
           </div>
           <div className="p-5">
-            <div className="text-xs text-ink-tertiary">Est. recovery value</div>
+            <div className="text-xs text-ink-tertiary">Expected recovery</div>
             <div className="mt-1 font-mono text-xl font-semibold text-ok tabular-nums">
               {formatCurrency(impact.recoveryValueInr, "INR")}
             </div>
@@ -228,12 +228,12 @@ export function FraudIntelligencePanel() {
             </div>
           </div>
           <div className="p-5">
-            <div className="text-xs text-ink-tertiary">Manual vs. automated time</div>
+            <div className="text-xs text-ink-tertiary">Manual vs. app time</div>
             <div className="mt-1 font-mono text-xl font-semibold text-accent-ink tabular-nums">
               {impact.automatedMinutes}m
             </div>
             <div className="mt-0.5 text-[11px] text-ink-secondary">
-              vs. ~{impact.manualBaselineHours}h manual baseline (12m/case)
+              vs. ~{impact.manualBaselineHours}h by hand (12m/case)
             </div>
           </div>
         </div>
@@ -385,7 +385,7 @@ export function FraudIntelligencePanel() {
             <span>{graph.summary.addresses} addresses</span>
             <span>{graph.summary.devices} devices</span>
             <span className="rounded-sm bg-bad-soft px-1.5 py-0.5 font-semibold text-bad">
-              {graph.summary.sharedHubs} shared hub{graph.summary.sharedHubs === 1 ? "" : "s"}
+              {graph.summary.sharedHubs} shared spot{graph.summary.sharedHubs === 1 ? "" : "s"}
             </span>
           </div>
         </div>
@@ -502,7 +502,7 @@ export function FraudIntelligencePanel() {
             </div>
           ) : (
             <span>
-              Click any account, address, or device node above to inspect linked cases. Red borders indicate shared hubs or high-frequency hotspots.
+              Click any account, address, or device box to see linked cases. Red boxes mean more than one account shares it.
             </span>
           )}
         </div>

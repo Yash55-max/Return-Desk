@@ -17,11 +17,11 @@ import { DEMO_SCENARIOS } from "@frontend/lib/scenarios";
 import type { Order, ReturnCase, ReturnReason } from "@backend/types";
 
 const STEP_META = [
-  { key: "intake", title: "Intake & Perceptual Hash", sub: "Validate request, order, invoice, and compute 64-bit dHash" },
+  { key: "intake", title: "Photo Fingerprint", sub: "Check order and invoice, and create a photo fingerprint" },
   { key: "eligibility", title: "Policy Eligibility", sub: "Check return window, warranty term, category rules, and serial" },
   { key: "damage", title: "Vision Damage Inspection", sub: "Analyze photo condition, severity, missing parts, and claim match" },
   { key: "fraud", title: "Fraud Risk Scoring", sub: "Match dHash vs. history and evaluate weighted fraud signals" },
-  { key: "decision", title: "Disposition & Staff Report", sub: "Rank net recovery values and generate explainable triage brief" },
+  { key: "decision", title: "Next Step & Staff Report", sub: "Rank expected money recovered and write a short staff summary" },
 ] as const;
 
 type StepState = "idle" | "running" | "done" | "warn" | "error";

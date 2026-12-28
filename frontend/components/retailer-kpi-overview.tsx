@@ -256,7 +256,7 @@ export function RetailerKpiOverview({
           onClick={onOpenQueue}
           className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
         >
-          Open triage table
+          Open return list
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -550,7 +550,7 @@ export function RetailerKpiOverview({
         {/* Recovery by disposition */}
         <div className="p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-ink">Net recovery by disposition</h3>
+            <h3 className="text-sm font-semibold text-ink">Money recovered by next step</h3>
             <span className="text-xs text-ink-tertiary">Non-rejected cases</span>
           </div>
           <div className="relative h-[210px] w-full">

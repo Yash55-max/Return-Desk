@@ -33,19 +33,19 @@ export function StandardsSection() {
         <div className="flex items-center p-8 sm:p-14 lg:p-20">
           <Reveal className="max-w-lg space-y-5">
             <h2 className="font-serif text-[36px] font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-[48px]">
-              <SplitText text="Deterministic, configurable" />{" "}
+              <SplitText text="Clear, simple" />{" "}
               <span className="inline-block rounded-lg border-[1.5px] border-rule-strong px-3 pb-1">
                 policy rules
               </span>
             </h2>
             <p className="text-sm leading-7 text-ink-secondary sm:text-base">
-              Eligibility rules are stored in PostgreSQL and evaluate return windows, warranty terms, category restrictions, 48-hour damage reporting, and serial checks. Sample rules are inspired by publicly posted retail guidelines — ReturnDesk is not affiliated with or certified by any marketplace or government agency.
+              Return rules are saved in PostgreSQL and check return windows, warranty dates, item limits, 48-hour damage reports, and serial numbers.
             </p>
             <Link
               href="/retailer/login"
               className="inline-flex items-center gap-2 text-sm font-semibold text-ink underline decoration-rule-strong underline-offset-4 hover:text-accent-ink"
             >
-              Inspect live rules in Retailer Portal
+              View rules in Retailer Portal
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Reveal>
@@ -91,7 +91,7 @@ export function AnalyticsSection() {
                   Net Recovery Comparison
                 </div>
                 <div className="text-xs text-white/60">
-                  Ranked disposition model inside FastAPI
+                  Simple next-step ranking inside FastAPI
                 </div>
               </div>
               <span className="rounded-sm bg-[#DCFFDB] px-2.5 py-1 font-mono text-xs font-semibold text-[#181818]">
@@ -231,7 +231,7 @@ export function FeatureRows() {
               Two isolated portals for customers and staff
             </h2>
             <p className="text-sm leading-7 text-ink-secondary sm:text-base">
-              Role-separated HMAC sessions keep internal fraud scores, perceptual image matches, and recovery margin tables strictly inside the Retailer Portal while giving customers a clear self-service experience.
+              Separate customer and staff logins keep fraud scores, photo matches, and money tables inside the Retailer Portal, while giving customers an easy self-service page.
             </p>
             <Link
               href="/retailer/login"
@@ -276,7 +276,7 @@ export function SupportSection() {
             Human-in-the-loop review
           </h3>
           <p className="mt-2 max-w-[46ch] text-sm leading-6 text-ink-secondary">
-            Medium and high-risk claims, photo mismatches, and wrong-product uploads route to staff instead of auto-approving. Deterministic fallbacks keep intake available if Gemini fails to respond.
+            Medium and high-risk claims, photo mismatches, and wrong-item uploads go to staff instead of auto-approving. Safe backup checks keep things working if Gemini does not respond.
           </p>
         </Reveal>
       </div>
@@ -320,7 +320,7 @@ export function Footer() {
               ReturnDesk
             </Link>
             <p className="mt-3 max-w-[30ch] text-xs leading-6 text-white/65">
-              Invoice-verified returns, Gemini Vision inspection, perceptual fraud detection, and policy-backed triage.
+              Invoice-checked returns, AI photo checks, duplicate detection, and clear rule-based decisions.
             </p>
           </div>
 

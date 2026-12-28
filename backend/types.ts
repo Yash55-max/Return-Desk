@@ -48,6 +48,9 @@ export interface Order {
   totalOrdersByCustomer: number;
   expectedWeightGrams?: number | null;
   channel?: ChannelSource;
+  retailerId?: string | null;
+  retailerEmail?: string | null;
+  storeName?: string | null;
 }
 
 export type ResolutionMode =
@@ -135,6 +138,7 @@ export interface ReturnRequest {
   reason: ReturnReason;
   description: string;
   imageDataUrls: string[];
+  videoDataUrls?: string[];
   invoiceNumber?: string;
   invoiceDataUrl?: string;
   invoiceFileName?: string;
@@ -177,6 +181,24 @@ export interface DamageResult {
   source: "gemini" | "mock_fallback" | "mock_forced";
 }
 
+export interface VideoAnalysisResult {
+  videosAnalyzed: number;
+  productPresent: boolean;
+  unboxingContinuous: boolean;
+  matchesClaim: boolean;
+  productMatchesInvoice: boolean;
+  damageVisible: boolean;
+  detectedProduct?: string | null;
+  detectedSerial?: string | null;
+  aiGeneratedSuspected: boolean;
+  aiGeneratedConfidence: number; // 0-1
+  aiArtifacts: string[];
+  tamperingIndicators: string[];
+  fraudRisk: "low" | "medium" | "high";
+  summary: string;
+  source: "gemini" | "mock_fallback" | "mock_forced";
+}
+
 export interface FraudFlag {
   code:
     | "DUPLICATE_IMAGE"
@@ -191,7 +213,10 @@ export interface FraudFlag {
     | "EMPTY_BOX_DETECTED"
     | "SERIAL_PHOTO_MISMATCH"
     | "WARRANTY_ABUSE"
-    | "SHARED_ADDRESS_CLUSTER";
+    | "SHARED_ADDRESS_CLUSTER"
+    | "VIDEO_AI_GENERATED"
+    | "VIDEO_TAMPERED_OR_CUT"
+    | "VIDEO_CLAIM_MISMATCH";
   weight: number;
   detail: string;
 }
@@ -259,7 +284,7 @@ export interface StaffDecision {
 }
 
 export interface StageTiming {
-  stage: "invoice" | "intake" | "eligibility" | "damage" | "fraud" | "decision";
+  stage: "invoice" | "intake" | "eligibility" | "damage" | "video" | "fraud" | "decision";
   label: string;
   durationMs: number;
   outcome: string;
@@ -273,6 +298,7 @@ export interface ReturnCase {
   invoiceVerification?: InvoiceVerificationResult | null;
   eligibility: EligibilityResult;
   damage: DamageResult;
+  videoAnalysis?: VideoAnalysisResult | null;
   fraud: FraudResult;
   recommendation: Recommendation;
   status: CaseStatus;
@@ -283,6 +309,9 @@ export interface ReturnCase {
   channel?: ChannelSource;
   externalReturnId?: string | null;
   channelSync?: ChannelSyncInfo | null;
+  retailerId?: string | null;
+  retailerEmail?: string | null;
+  storeName?: string | null;
 }
 
 export interface DemoScenario {

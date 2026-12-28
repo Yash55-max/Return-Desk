@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   TrendingUp,
   Unlock,
+  Video,
   X,
   XCircle,
 } from "lucide-react";
@@ -57,7 +58,18 @@ export function CaseDetailClient({
   const [busy, setBusy] = useState<"approve" | "reject" | "override" | "escalate" | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [popup, setPopup] = useState<{ type: "ok" | "err"; title: string; text: string } | null>(null);
+  const [fromNotif, setFromNotif] = useState(false);
   const [activeLock, setActiveLock] = useState<EditLockInfo | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("fromNotif") === "1") {
+      setFromNotif(true);
+      const t = window.setTimeout(() => setFromNotif(false), 8000);
+      return () => window.clearTimeout(t);
+    }
+  }, []);
   const [lockBusy, setLockBusy] = useState(false);
 
   const lockedByOther = Boolean(activeLock && user && activeLock.lockedById !== user.id);
@@ -100,8 +112,8 @@ export function CaseDetailClient({
         setActiveLock(null);
         setPopup({
           type: "ok",
-          title: "Database lock released",
-          text: `Case ${data.id} is now unlocked for other staff members.`,
+          title: "Case unlocked",
+          text: `Case ${data.id} is now open for other staff members.`,
         });
       } else {
         const res = await fetch(`/api/returns/${encodeURIComponent(data.id)}/lock`, {
@@ -117,8 +129,8 @@ export function CaseDetailClient({
         setActiveLock(json.lock as EditLockInfo);
         setPopup({
           type: "ok",
-          title: "Database hard lock acquired",
-          text: `Case ${data.id} is locked exclusively to you until your operation completes.`,
+          title: "Case locked for editing",
+          text: `Case ${data.id} is locked to you until you finish.`,
         });
       }
     } catch (err) {
@@ -169,8 +181,8 @@ export function CaseDetailClient({
           : decision === "reject"
             ? "Case rejected, DB updated, and customer notified."
             : decision === "override"
-              ? `Disposition overridden to ${labelAction(overrideAction)} and saved in DB.`
-              : "Case escalated and held for loss prevention in DB.") + syncSuffix;
+              ? `Next step changed to ${labelAction(overrideAction)} and saved.`
+              : "Case put on hold for extra checking.") + syncSuffix;
       setFeedback({ type: "ok", text });
       setPopup({
         type: "ok",
@@ -181,7 +193,7 @@ export function CaseDetailClient({
               ? `Rejected · ${updatedCase.id}`
               : decision === "override"
                 ? `Overridden · ${updatedCase.id}`
-                : `Escalated · ${updatedCase.id}`,
+                : `On hold · ${updatedCase.id}`,
         text,
       });
     } catch (err) {
@@ -283,7 +295,7 @@ export function CaseDetailClient({
       portalTone="retailer"
       userName={user?.name || data.id}
       userMeta={user?.title || `${data.id} · ${data.request.orderId}`}
-      backLink={{ href: "/retailer", label: "Back to triage queue" }}
+      backLink={{ href: "/retailer", label: "Back to return queue" }}
       groups={sidebarGroups}
       footerLinks={[
         {
@@ -327,15 +339,28 @@ export function CaseDetailClient({
         )}
 
         {/* Header bar */}
-        <div className="flex flex-col justify-between gap-4 border-b border-rule pb-4 sm:flex-row sm:items-center">
+        <div
+          className={`flex flex-col justify-between gap-4 border-b pb-4 sm:flex-row sm:items-center ${
+            fromNotif
+              ? "rounded-md border border-accent bg-accent-soft/60 p-4 ring-2 ring-accent/30"
+              : "border-rule"
+          }`}
+        >
           <div className="space-y-1.5">
-            <Link
-              href="/retailer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to triage queue
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/retailer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink hover:underline"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to return queue
+              </Link>
+              {fromNotif && (
+                <span className="rounded-sm bg-accent px-2 py-0.5 text-[10px] font-semibold text-accent-on">
+                  Opened from notification
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-mono text-xl font-semibold tracking-tight text-ink">
                 {data.id}
@@ -350,7 +375,14 @@ export function CaseDetailClient({
               )}
             </div>
             <p className="text-xs text-ink-secondary">
-              {data.order?.product} · Order{" "}
+              {data.order?.product}
+              {data.storeName ? (
+                <>
+                  {" "}
+                  · Store: <span className="font-medium text-ink">{data.storeName}</span>
+                </>
+              ) : null}{" "}
+              · Order{" "}
               <span className="font-mono text-ink">{data.request.orderId}</span> ·{" "}
               {data.order?.customerName} · Filed {formatShortDate(data.createdAt)}
             </p>
@@ -392,7 +424,7 @@ export function CaseDetailClient({
           <div className="flex items-center justify-between border-b border-rule px-5 py-3">
             <h2 className="text-sm font-semibold text-ink">Visual evidence</h2>
             <span className="text-xs font-medium text-ink-tertiary">
-              {data.damage.source === "gemini" ? "Gemini Vision" : "Deterministic fallback"}
+              {data.damage.source === "gemini" ? "AI Photo Check" : "Backup check"}
             </span>
           </div>
 
@@ -418,6 +450,149 @@ export function CaseDetailClient({
                 </div>
               </div>
             ))}
+
+            {((data.request.videoDataUrls && data.request.videoDataUrls.length > 0) || data.videoAnalysis) && (
+              <div className="space-y-3 border-t border-rule pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Video className="h-4 w-4 text-accent-ink" />
+                    <span>Video proof &amp; AI fraud check</span>
+                  </div>
+                  {data.videoAnalysis && (
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-sm px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                          data.videoAnalysis.fraudRisk === "high"
+                            ? "bg-bad-soft text-bad"
+                            : data.videoAnalysis.fraudRisk === "medium"
+                              ? "bg-warn-soft text-warn"
+                              : "bg-ok-soft text-ok"
+                        }`}
+                      >
+                        {data.videoAnalysis.fraudRisk} risk
+                      </span>
+                      <span className="text-[11px] font-medium text-ink-tertiary">
+                        {data.videoAnalysis.source === "gemini" ? "Gemini Video AI" : "Backup check"}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {data.request.videoDataUrls && data.request.videoDataUrls.length > 0 && (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {data.request.videoDataUrls.map((vidUrl, idx) => (
+                      <div key={idx} className="overflow-hidden rounded-sm border border-rule bg-surface-muted">
+                        <video
+                          src={vidUrl}
+                          controls
+                          preload="metadata"
+                          className="aspect-video w-full bg-black object-contain"
+                        />
+                        <div className="bg-canvas px-3 py-1.5 text-[11px] font-medium text-ink-secondary">
+                          Proof video #{idx + 1}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {data.videoAnalysis && (
+                  <div className="space-y-3 rounded-sm border border-rule bg-canvas p-3.5 text-xs">
+                    <p className="leading-5 text-ink">{data.videoAnalysis.summary}</p>
+                    <dl className="grid grid-cols-2 gap-3 border-t border-rule pt-3 sm:grid-cols-3">
+                      <div>
+                        <dt className="text-ink-tertiary">AI-generated check</dt>
+                        <dd
+                          className={`mt-0.5 font-semibold ${
+                            data.videoAnalysis.aiGeneratedSuspected ? "text-bad" : "text-ok"
+                          }`}
+                        >
+                          {data.videoAnalysis.aiGeneratedSuspected
+                            ? `Suspected (${Math.round(data.videoAnalysis.aiGeneratedConfidence * 100)}%)`
+                            : `Clear (${Math.round(data.videoAnalysis.aiGeneratedConfidence * 100)}%)`}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-ink-tertiary">Cuts / tampering</dt>
+                        <dd
+                          className={`mt-0.5 font-semibold ${
+                            !data.videoAnalysis.unboxingContinuous ||
+                            data.videoAnalysis.tamperingIndicators.length > 0
+                              ? "text-bad"
+                              : "text-ok"
+                          }`}
+                        >
+                          {!data.videoAnalysis.unboxingContinuous ||
+                          data.videoAnalysis.tamperingIndicators.length > 0
+                            ? "Suspicious edits"
+                            : "Continuous"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-ink-tertiary">Product in video</dt>
+                        <dd
+                          className={`mt-0.5 font-semibold ${
+                            data.videoAnalysis.productPresent ? "text-ok" : "text-bad"
+                          }`}
+                        >
+                          {data.videoAnalysis.productPresent ? "Visible" : "Missing / empty box"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-ink-tertiary">Matches claim</dt>
+                        <dd
+                          className={`mt-0.5 font-semibold ${
+                            data.videoAnalysis.matchesClaim ? "text-ok" : "text-bad"
+                          }`}
+                        >
+                          {data.videoAnalysis.matchesClaim ? "Yes" : "Mismatch"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-ink-tertiary">Matches invoice</dt>
+                        <dd
+                          className={`mt-0.5 font-semibold ${
+                            data.videoAnalysis.productMatchesInvoice ? "text-ok" : "text-bad"
+                          }`}
+                        >
+                          {data.videoAnalysis.productMatchesInvoice
+                            ? "Matched"
+                            : `Mismatch (${data.videoAnalysis.detectedProduct || "other"})`}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-ink-tertiary">Video serial / IMEI</dt>
+                        <dd className="mt-0.5 font-mono text-[11px] font-semibold text-ink">
+                          {data.videoAnalysis.detectedSerial || "Not legible"}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {data.videoAnalysis.aiArtifacts.length > 0 && (
+                      <div className="rounded-sm bg-bad-soft px-3 py-2 text-bad">
+                        <div className="font-semibold">AI-generated video clues</div>
+                        <ul className="mt-1 list-disc pl-4 text-[11px]">
+                          {data.videoAnalysis.aiArtifacts.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {data.videoAnalysis.tamperingIndicators.length > 0 && (
+                      <div className="rounded-sm bg-bad-soft px-3 py-2 text-bad">
+                        <div className="font-semibold">Tampering / edit indicators</div>
+                        <ul className="mt-1 list-disc pl-4 text-[11px]">
+                          {data.videoAnalysis.tamperingIndicators.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {data.fraud.matchedImageInfo && (
               <div className="flex items-start gap-2 rounded-sm bg-bad-soft px-3.5 py-2.5 text-xs text-bad">
@@ -565,7 +740,7 @@ export function CaseDetailClient({
             <span className="text-xs font-medium text-ink-tertiary">
               {data.recommendation.reportSource === "gemini"
                 ? "Gemini Live"
-                : "Deterministic fallback"}
+                : "Backup check"}
             </span>
           </div>
 
@@ -626,7 +801,7 @@ export function CaseDetailClient({
 
             {lockedByOther && (
               <div className="rounded-sm border border-bad-rule bg-bad-soft px-3 py-2 text-xs font-medium text-bad">
-                Hard DB lock held by <strong>{activeLock?.lockedByName}</strong> ({activeLock?.lockedByEmail}). Editing is disabled until their operation completes.
+                Hard lock held by <strong>{activeLock?.lockedByName}</strong> ({activeLock?.lockedByEmail}). You can edit after they finish.
               </div>
             )}
 
@@ -659,7 +834,7 @@ export function CaseDetailClient({
                   htmlFor="overrideAction"
                   className="mb-1 block text-xs font-semibold text-ink"
                 >
-                  Override disposition
+                  Change next step
                 </label>
                 <select
                   id="overrideAction"
@@ -743,7 +918,7 @@ export function CaseDetailClient({
                 className="inline-flex h-10 items-center justify-center gap-1.5 rounded-sm bg-bad-soft px-3 text-xs font-semibold text-bad transition-colors hover:bg-bad-fill hover:text-white disabled:opacity-60"
               >
                 {busy === "escalate" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Escalate
+                Hold
               </button>
             </div>
           </div>
@@ -802,7 +977,7 @@ export function CaseDetailClient({
               )}
               {data.eligibility.grievanceAckHours && data.eligibility.grievanceResolveDays && (
                 <span>
-                  Grievance SLA: {data.eligibility.grievanceAckHours}h ack ·{" "}
+                  Support timeline: {data.eligibility.grievanceAckHours}h reply ·{" "}
                   {data.eligibility.grievanceResolveDays}d resolve
                 </span>
               )}
@@ -876,7 +1051,7 @@ export function CaseDetailClient({
                           : "bg-ok-soft text-ok"
                       }`}
                     >
-                      {data.fraud.anomaly.isAnomaly ? "Outlier" : "Normal"}
+                      {data.fraud.anomaly.isAnomaly ? "Unusual" : "Normal"}
                     </span>
                   </div>
                   <span className="font-mono text-xs font-semibold text-ink tabular-nums">
@@ -898,7 +1073,7 @@ export function CaseDetailClient({
                 {data.fraud.anomaly.topFeatures.length > 0 && (
                   <div className="space-y-1">
                     <div className="text-[11px] font-medium text-ink-tertiary">
-                      Top contributing features (advisory — rules decide routing):
+                      Main reasons for this score (extra info — rules make the main call):
                     </div>
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
                       {data.fraud.anomaly.topFeatures.map((ft) => (

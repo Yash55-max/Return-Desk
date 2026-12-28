@@ -453,9 +453,9 @@ export function RegisterCard({ role }: { role: UserRole }) {
         <ul className="space-y-3 p-5 text-xs text-ink-secondary">
           {(isRetailer
             ? [
-                "Access the full triage queue, fraud scores, and perceptual dHash matches.",
+                "Open the full return queue, fraud scores, and duplicate photo matches.",
                 "View live KPI rings, status & risk donuts, and recovery bar charts.",
-                "Approve, override, or escalate return dispositions with audit notes.",
+                "Approve, reject, hold, or change the next step with notes.",
                 "Your store name, GSTIN, and address remain stored in your retailer profile.",
               ]
             : [

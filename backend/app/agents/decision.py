@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+from typing import Optional
 from app.config import get_ai_mode
 from app.models import (
     CaseStatus,
@@ -10,6 +11,7 @@ from app.models import (
     Recommendation,
     RecoveryOption,
     ReturnRequest,
+    VideoAnalysisResult,
 )
 from app.services.ai import generate_gemini_content
 from app.services.db import get_mock_report
@@ -88,17 +90,34 @@ def compute_recovery_options(order: Order, damage: DamageResult) -> list[Recover
     return sorted(opts, key=lambda o: o.netValue, reverse=True)
 
 
-def route_status(eligibility: EligibilityResult, fraud: FraudResult, damage: DamageResult) -> CaseStatus:
+def route_status(
+    eligibility: EligibilityResult,
+    fraud: FraudResult,
+    damage: DamageResult,
+    video_analysis: Optional[VideoAnalysisResult] = None,
+) -> CaseStatus:
     if eligibility.verdict == "not_eligible":
         return "rejected"
     if fraud.level == "high":
         return "held"
+    video_needs_review = bool(
+        video_analysis is not None
+        and (
+            video_analysis.source == "mock_fallback"
+            or video_analysis.aiGeneratedSuspected
+            or not video_analysis.unboxingContinuous
+            or not video_analysis.matchesClaim
+            or not video_analysis.productMatchesInvoice
+            or not video_analysis.productPresent
+        )
+    )
     if (
         fraud.level == "medium"
         or eligibility.verdict == "needs_review"
         or damage.source == "mock_fallback"
         or not damage.descriptionMatchesImage
         or not damage.productMatchesInvoice
+        or video_needs_review
     ):
         return "needs_review"
     return "auto_approved"
@@ -111,6 +130,7 @@ def _fallback_report(
     fraud: FraudResult,
     best: RecoveryOption,
     status: CaseStatus,
+    video_analysis: Optional[VideoAnalysisResult] = None,
 ) -> str:
     sym = "₹" if order.currency == "INR" else "$"
     flag_lines = (
@@ -150,6 +170,13 @@ def _fallback_report(
             "## Evidence",
             f"- Vision inspection: {damage.damageType} (severity **{damage.severity}/10**), claim matches photo: **{'Yes' if damage.descriptionMatchesImage else 'No'}**, product matches invoice: **{'Yes' if damage.productMatchesInvoice else 'No'}**.",
             f"- {damage.summary}",
+            *(
+                [
+                    f"- Video AI check ({video_analysis.source}): risk **{video_analysis.fraudRisk}**, AI-generated suspected: **{'Yes' if video_analysis.aiGeneratedSuspected else 'No'}** ({int(round(video_analysis.aiGeneratedConfidence * 100))}%), continuous unboxing: **{'Yes' if video_analysis.unboxingContinuous else 'No'}**. {video_analysis.summary}"
+                ]
+                if video_analysis is not None
+                else []
+            ),
             flag_lines,
             "",
             "## Recommended Action",
@@ -181,10 +208,11 @@ async def run_decision(
     eligibility: EligibilityResult,
     damage: DamageResult,
     fraud: FraudResult,
+    video_analysis: Optional[VideoAnalysisResult] = None,
 ) -> tuple[Recommendation, CaseStatus]:
     options = compute_recovery_options(order, damage)
     best = options[0]
-    status = route_status(eligibility, fraud, damage)
+    status = route_status(eligibility, fraud, damage, video_analysis=video_analysis)
     confidence = 0.91 if fraud.level == "high" else 0.93 if (damage.descriptionMatchesImage and eligibility.verdict == "eligible") else 0.78
 
     mode = get_ai_mode()
@@ -207,6 +235,7 @@ async def run_decision(
                 "routedStatus": status,
                 "eligibility": eligibility.model_dump(),
                 "damage": damage.model_dump(),
+                "videoAnalysis": video_analysis.model_dump() if video_analysis else None,
                 "fraud": fraud.model_dump(),
                 "recommendedAction": best.model_dump(),
                 "rankedOptions": [o.model_dump() for o in options],
@@ -226,7 +255,7 @@ async def run_decision(
     if not report:
         report = (
             (get_mock_report(req.demoScenario) if req.demoScenario else None)
-            or _fallback_report(order, eligibility, damage, fraud, best, status)
+            or _fallback_report(order, eligibility, damage, fraud, best, status, video_analysis=video_analysis)
         )
         report_source = "mock_forced" if mode == "mock_forced" else "mock_fallback"
 

@@ -7,6 +7,7 @@ from app.agents.decision import run_decision
 from app.agents.eligibility import run_eligibility
 from app.agents.fraud import run_fraud_detection
 from app.agents.intake import run_intake
+from app.agents.video import run_video_inspection
 from app.config import get_channel_mode
 from app.models import (
     ChannelSyncInfo,
@@ -135,6 +136,22 @@ async def run_pipeline(
         )
     )
 
+    # Stage 3b: Gemini Video Proof Fraud & AI-Generated Detection (when videos attached)
+    video_analysis = None
+    if intake.request.videoDataUrls:
+        t_vid = time.perf_counter()
+        video_analysis = await run_video_inspection(intake.request, intake.order)
+        if video_analysis is not None:
+            ai_tag = "AI-SUSPECTED" if video_analysis.aiGeneratedSuspected else "AI-clear"
+            timings.append(
+                StageTiming(
+                    stage="video",
+                    label="Video AI Check",
+                    durationMs=int((time.perf_counter() - t_vid) * 1000),
+                    outcome=f"{video_analysis.fraudRisk} · {ai_tag} ({video_analysis.source})",
+                )
+            )
+
     # Stage 4: Fraud Detection
     t3 = time.perf_counter()
     fraud = run_fraud_detection(
@@ -144,6 +161,7 @@ async def run_pipeline(
         intake.image_hashes,
         intake.invoice_mismatch or submitted_order_mismatch,
         invoice_verification=invoice_result,
+        video_analysis=video_analysis,
     )
     timings.append(
         StageTiming(
@@ -162,6 +180,7 @@ async def run_pipeline(
         eligibility,
         damage,
         fraud,
+        video_analysis=video_analysis,
     )
     sym = "₹" if order.currency == "INR" else "$"
     timings.append(
@@ -198,6 +217,7 @@ async def run_pipeline(
         invoiceVerification=invoice_result,
         eligibility=eligibility,
         damage=damage,
+        videoAnalysis=video_analysis,
         fraud=fraud,
         recommendation=recommendation,
         status=status,
@@ -206,5 +226,8 @@ async def run_pipeline(
         channel=channel,
         externalReturnId=req.externalReturnId,
         channelSync=channel_sync,
+        retailerId=order.retailerId,
+        retailerEmail=order.retailerEmail,
+        storeName=order.storeName,
     )
     return save_case(return_case)

@@ -30,6 +30,9 @@ FraudCode = Literal[
     "SERIAL_PHOTO_MISMATCH",
     "WARRANTY_ABUSE",
     "SHARED_ADDRESS_CLUSTER",
+    "VIDEO_AI_GENERATED",
+    "VIDEO_TAMPERED_OR_CUT",
+    "VIDEO_CLAIM_MISMATCH",
 ]
 
 
@@ -53,6 +56,9 @@ class Order(BaseModel):
     totalOrdersByCustomer: int = 1
     expectedWeightGrams: Optional[float] = None
     channel: ChannelSource = "own_store"
+    retailerId: Optional[str] = None
+    retailerEmail: Optional[str] = None
+    storeName: Optional[str] = None
 
 
 class PolicyReference(BaseModel):
@@ -139,6 +145,7 @@ class ReturnRequest(BaseModel):
     reason: ReturnReason
     description: str = Field(..., min_length=5, max_length=1500)
     imageDataUrls: list[str] = Field(..., min_length=1, max_length=5)
+    videoDataUrls: list[str] = Field(default_factory=list, max_length=2)
     invoiceNumber: Optional[str] = None
     invoiceDataUrl: Optional[str] = None
     invoiceFileName: Optional[str] = None
@@ -177,6 +184,24 @@ class DamageResult(BaseModel):
     productPresentInPhoto: bool = True
     boxLooksEmpty: bool = False
     detectedSerial: Optional[str] = None
+    summary: str
+    source: Literal["gemini", "mock_fallback", "mock_forced"]
+
+
+class VideoAnalysisResult(BaseModel):
+    videosAnalyzed: int = 0
+    productPresent: bool = True
+    unboxingContinuous: bool = True
+    matchesClaim: bool = True
+    productMatchesInvoice: bool = True
+    damageVisible: bool = False
+    detectedProduct: Optional[str] = None
+    detectedSerial: Optional[str] = None
+    aiGeneratedSuspected: bool = False
+    aiGeneratedConfidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    aiArtifacts: list[str] = Field(default_factory=list)
+    tamperingIndicators: list[str] = Field(default_factory=list)
+    fraudRisk: Literal["low", "medium", "high"] = "low"
     summary: str
     source: Literal["gemini", "mock_fallback", "mock_forced"]
 
@@ -253,7 +278,7 @@ class StaffDecision(BaseModel):
 
 
 class StageTiming(BaseModel):
-    stage: Literal["invoice", "intake", "eligibility", "damage", "fraud", "decision"]
+    stage: Literal["invoice", "intake", "eligibility", "damage", "video", "fraud", "decision"]
     label: str
     durationMs: int
     outcome: str
@@ -267,6 +292,7 @@ class ReturnCase(BaseModel):
     invoiceVerification: Optional[InvoiceVerificationResult] = None
     eligibility: EligibilityResult
     damage: DamageResult
+    videoAnalysis: Optional[VideoAnalysisResult] = None
     fraud: FraudResult
     recommendation: Recommendation
     status: CaseStatus
@@ -277,6 +303,9 @@ class ReturnCase(BaseModel):
     channel: ChannelSource = "own_store"
     externalReturnId: Optional[str] = None
     channelSync: Optional[ChannelSyncInfo] = None
+    retailerId: Optional[str] = None
+    retailerEmail: Optional[str] = None
+    storeName: Optional[str] = None
 
 
 class SessionUser(BaseModel):
