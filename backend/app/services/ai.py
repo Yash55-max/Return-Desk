@@ -22,6 +22,7 @@ async def generate_gemini_content(
     media_data_urls: Optional[list[str]] = None,
     json_mode: bool = False,
     temperature: float = 0.1,
+    timeout_seconds: float = 45.0,
 ) -> Optional[str]:
     if get_ai_mode() != "live":
         return None
@@ -46,7 +47,7 @@ async def generate_gemini_content(
 
     for attempt in range(3):
         try:
-            async with httpx.AsyncClient(timeout=45.0) as client:
+            async with httpx.AsyncClient(timeout=timeout_seconds) as client:
                 res = await client.post(endpoint, headers=headers, json=body)
                 if res.status_code in (429, 503) and attempt < 2:
                     retry_after = res.headers.get("Retry-After")

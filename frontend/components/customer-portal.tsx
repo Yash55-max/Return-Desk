@@ -21,6 +21,7 @@ import {
   ShieldX,
   Upload,
   UserRound,
+  Video,
   X,
 } from "lucide-react";
 import { CustomerAssistant } from "./customer-assistant";
@@ -45,33 +46,33 @@ import type { InvoiceVerificationResult, ReturnReason } from "@backend/types";
 const STEP_META = [
   {
     key: "invoice",
-    title: "Invoice Extraction & Verification",
-    sub: "Reading details from your invoice and verifying with retailer records",
+    title: "Invoice Check",
+    sub: "Reading details from your invoice and matching them with store records",
   },
   {
     key: "intake",
-    title: "Evidence Hashing",
-    sub: "Registering your return photos and invoice record",
+    title: "Photo Fingerprint",
+    sub: "Saving your return photos and invoice record",
   },
   {
     key: "eligibility",
     title: "Policy Check",
-    sub: "Checking return window, warranty, and item category",
+    sub: "Checking return window, warranty, and item type",
   },
   {
     key: "damage",
-    title: "Visual & Product Match",
-    sub: "Confirming photo matches invoice product and described condition",
+    title: "Photo & Item Match",
+    sub: "Checking that your photo matches the item and your note",
   },
   {
     key: "fraud",
-    title: "Integrity Screening",
-    sub: "Running duplicate-image and claim consistency checks",
+    title: "Safety Checks",
+    sub: "Checking for reused photos and matching details",
   },
   {
     key: "decision",
-    title: "Resolution Ready",
-    sub: "Preparing your return status and next steps",
+    title: "Result Ready",
+    sub: "Getting your return status and next steps ready",
   },
 ] as const;
 
@@ -109,6 +110,7 @@ export function CustomerPortal({
   initialNotifications?: CustomerNotification[];
 }) {
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
   const invoiceInputRef = useRef<HTMLInputElement>(null);
 
   const [activeSection, setActiveSection] = useState<CustomerSection>("start-return");
@@ -116,6 +118,7 @@ export function CustomerPortal({
   const [notifications, setNotifications] =
     useState<CustomerNotification[]>(initialNotifications);
   const [liveToast, setLiveToast] = useState<CustomerNotification | null>(null);
+  const [highlightedCaseId, setHighlightedCaseId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [invoiceDataUrl, setInvoiceDataUrl] = useState<string | null>(null);
@@ -123,6 +126,8 @@ export function CustomerPortal({
   const [reason, setReason] = useState<ReturnReason>("damaged");
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<string[]>([]);
+  const [videos, setVideos] = useState<Array<{ dataUrl: string; name: string; sizeMb: string }>>([]);
+  const [videoError, setVideoError] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,6 +169,27 @@ export function CustomerPortal({
     const t = window.setTimeout(() => setLiveToast(null), 7000);
     return () => window.clearTimeout(t);
   }, [liveToast]);
+
+  useEffect(() => {
+    if (!highlightedCaseId) return;
+    const scrollTimer = window.setTimeout(() => {
+      document.getElementById(`cust-row-${highlightedCaseId}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 80);
+    const clearTimer = window.setTimeout(() => setHighlightedCaseId(null), 8000);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [highlightedCaseId]);
+
+  const openCaseFromNotification = useCallback((caseId: string) => {
+    setActiveSection("my-returns");
+    setHighlightedCaseId(caseId);
+    setLiveToast(null);
+  }, []);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
@@ -332,6 +358,42 @@ export function CustomerPortal({
     setImages((prev) => [...prev, ...urls]);
   };
 
+  const MAX_VIDEO_BYTES = 18 * 1024 * 1024;
+  const handleVideoFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setVideoError(null);
+    const remaining = Math.max(0, 2 - videos.length);
+    if (remaining === 0) {
+      setVideoError("You can attach up to 2 short videos.");
+      return;
+    }
+    const picked = Array.from(files).slice(0, remaining);
+    const added: Array<{ dataUrl: string; name: string; sizeMb: string }> = [];
+    for (const file of picked) {
+      if (!file.type.startsWith("video/")) {
+        setVideoError(`"${file.name}" is not a supported video file. Upload MP4, WebM, or MOV.`);
+        continue;
+      }
+      if (file.size > MAX_VIDEO_BYTES) {
+        setVideoError(`"${file.name}" is larger than 18 MB. Please upload a shorter clip.`);
+        continue;
+      }
+      try {
+        const dataUrl = await readLocalFileAsDataUrl(file);
+        added.push({
+          dataUrl,
+          name: file.name,
+          sizeMb: (file.size / (1024 * 1024)).toFixed(1),
+        });
+      } catch (err) {
+        setVideoError(err instanceof Error ? err.message : `Could not read ${file.name}`);
+      }
+    }
+    if (added.length > 0) {
+      setVideos((prev) => [...prev, ...added]);
+    }
+  };
+
   const handleInvoiceFile = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const file = files[0];
@@ -370,14 +432,14 @@ export function CustomerPortal({
     setFieldErrors(nextFieldErrors);
 
     if (Object.keys(nextFieldErrors).length > 0) {
-      const msg = "Please fill in all mandatory (*) fields before submitting.";
+      const msg = "Please fill in all required (*) fields before submitting.";
       setError(msg);
       setLiveToast({
         id: `validation-${Date.now()}`,
         customerId: user.customerId || "",
         caseId: null,
         kind: "invoice_blocked",
-        title: "Mandatory fields missing",
+        title: "Required fields missing",
         message: Object.values(nextFieldErrors).join(" "),
         status: "blocked",
         isRead: true,
@@ -409,6 +471,7 @@ export function CustomerPortal({
           invoiceDataUrl,
           invoiceFileName: invoiceFileName || "invoice",
           imageDataUrls: images,
+          videoDataUrls: videos.map((v) => v.dataUrl),
         }),
       });
       const json = await res.json();
@@ -543,7 +606,10 @@ export function CustomerPortal({
             id: "start-return",
             label: "Start a return",
             icon: <FilePlus2 className="h-4 w-4" />,
-            badge: images.length > 0 ? `${images.length}/5` : undefined,
+            badge:
+              images.length > 0 || videos.length > 0
+                ? `${images.length}/5${videos.length > 0 ? ` · ${videos.length}v` : ""}`
+                : undefined,
             badgeTone: "accent",
             active: activeSection === "start-return",
             onClick: () => setActiveSection("start-return"),
@@ -596,6 +662,7 @@ export function CustomerPortal({
     [
       activeSection,
       images.length,
+      videos.length,
       myReturns.length,
       notifications.length,
       progressBadge,
@@ -726,10 +793,7 @@ export function CustomerPortal({
                 {liveToast.caseId && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveSection("my-returns");
-                      setLiveToast(null);
-                    }}
+                    onClick={() => openCaseFromNotification(liveToast.caseId!)}
                     className="mt-2 rounded-sm bg-surface px-2 py-1 text-[11px] font-semibold text-accent-ink hover:bg-canvas"
                   >
                     View return {liveToast.caseId}
@@ -758,7 +822,7 @@ export function CustomerPortal({
           <div className="flex items-center justify-between border-b border-rule px-6 py-3.5">
             <h2 className="text-sm font-semibold text-ink">Start a return request</h2>
             <span className="text-[11px] text-ink-tertiary">
-              Fields marked <span className="font-bold text-bad">*</span> are mandatory
+              Fields marked <span className="font-bold text-bad">*</span> are required
             </span>
           </div>
 
@@ -964,6 +1028,91 @@ export function CustomerPortal({
                   ))}
                 </div>
               )}
+
+              {/* Video proof upload (included alongside product photos) */}
+              <div className="mt-4 border-t border-rule pt-4">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Video className="h-3.5 w-3.5 text-accent-ink" />
+                    <span>Unboxing / proof video ({videos.length}/2)</span>
+                    <span className="rounded-sm bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-ink-tertiary">
+                      Optional · AI checked
+                    </span>
+                  </label>
+                  <span className="text-xs text-ink-tertiary">MP4, WebM, MOV · max 18 MB</span>
+                </div>
+
+                <div
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    void handleVideoFiles(e.dataTransfer.files);
+                  }}
+                  className="flex flex-col items-center justify-center rounded-sm bg-canvas px-4 py-4 text-center outline-1 outline-dashed outline-rule-strong"
+                >
+                  <Video className="h-5 w-5 text-accent-ink" strokeWidth={1.75} />
+                  <p className="mt-1.5 text-xs text-ink-secondary">
+                    Drag a short video here or{" "}
+                    <button
+                      type="button"
+                      onClick={() => videoInputRef.current?.click()}
+                      className="font-semibold text-accent-ink hover:underline"
+                    >
+                      upload video
+                    </button>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-ink-tertiary">
+                    Gemini AI checks your video for cuts, tampering, empty boxes, and AI-generated clips.
+                  </p>
+                  <input
+                    ref={videoInputRef}
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime,video/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      void handleVideoFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                </div>
+                {videoError && (
+                  <p className="mt-1 text-xs font-medium text-bad">{videoError}</p>
+                )}
+
+                {videos.length > 0 && (
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {videos.map((vid, idx) => (
+                      <div
+                        key={`${vid.name}-${idx}`}
+                        className="relative overflow-hidden rounded-sm border border-rule bg-surface-muted"
+                      >
+                        <video
+                          src={vid.dataUrl}
+                          controls
+                          preload="metadata"
+                          className="aspect-video w-full bg-black object-contain"
+                        />
+                        <div className="flex items-center justify-between gap-2 bg-canvas px-2.5 py-1.5 text-[11px]">
+                          <span className="truncate font-medium text-ink">
+                            {vid.name} · {vid.sizeMb} MB
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Remove video ${idx + 1}`}
+                            onClick={() =>
+                              setVideos((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-ink/80 text-canvas hover:bg-bad-fill hover:text-white"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             {error && (
@@ -1167,6 +1316,12 @@ export function CustomerPortal({
                 <p className="text-sm leading-6 text-ink">
                   {latestResult.statusMessage}
                 </p>
+                {latestResult.storeName && (
+                  <p className="text-xs text-ink-secondary">
+                    <strong className="font-semibold text-ink">Store purchased: </strong>
+                    {latestResult.storeName}
+                  </p>
+                )}
                 {latestResult.staffNote && (
                   <p className="rounded-sm bg-accent-soft/60 px-3 py-2 text-xs text-ink">
                     <strong className="font-semibold">Retailer desk note: </strong>
@@ -1181,6 +1336,12 @@ export function CustomerPortal({
                   <strong className="text-ink">Inspection summary: </strong>
                   {latestResult.damageSummary}
                 </p>
+                {latestResult.videoSummary && (
+                  <p className="rounded-sm bg-canvas px-3 py-2 text-xs leading-5 text-ink-secondary">
+                    <strong className="text-ink">Video AI check: </strong>
+                    {latestResult.videoSummary}
+                  </p>
+                )}
                 <div className="space-y-2 rounded-sm bg-canvas px-3 py-2.5 text-xs leading-5 text-ink-secondary">
                   <p>
                     <strong className="text-ink">Policy reference: </strong>
@@ -1197,7 +1358,7 @@ export function CustomerPortal({
                     )}
                     {latestResult.grievanceAckHours && latestResult.grievanceResolveDays && (
                       <span>
-                        Grievance SLA: {latestResult.grievanceAckHours}h ack ·{" "}
+                        Support timeline: {latestResult.grievanceAckHours}h reply ·{" "}
                         {latestResult.grievanceResolveDays}d resolve
                       </span>
                     )}
@@ -1265,11 +1426,26 @@ export function CustomerPortal({
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
-                {myReturns.map((r) => (
-                  <tr key={r.id}>
+                {myReturns.map((r) => {
+                  const isHighlighted = highlightedCaseId === r.id;
+                  return (
+                  <tr
+                    key={r.id}
+                    id={`cust-row-${r.id}`}
+                    className={
+                      isHighlighted
+                        ? "bg-accent-soft/75 ring-2 ring-inset ring-accent transition-colors"
+                        : "transition-colors"
+                    }
+                  >
                     <td className="px-6 py-3">
-                      <div className="font-mono text-xs font-semibold text-ink">
-                        {r.id}
+                      <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-semibold text-ink">
+                        <span>{r.id}</span>
+                        {isHighlighted && (
+                          <span className="rounded-sm bg-accent px-1.5 py-0.5 font-sans text-[10px] font-semibold text-accent-on">
+                            Selected
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-ink-tertiary">
                         {formatShortDate(r.createdAt)}
@@ -1277,8 +1453,19 @@ export function CustomerPortal({
                     </td>
                     <td className="px-3 py-3">
                       <div className="text-sm font-medium text-ink">{r.product}</div>
-                      <div className="font-mono text-xs text-ink-tertiary">
-                        {r.orderId}
+                      <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-ink-tertiary">
+                        <span>{r.orderId}</span>
+                        {r.storeName && (
+                          <span className="rounded-sm bg-canvas px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink-secondary">
+                            {r.storeName}
+                          </span>
+                        )}
+                        {(r.videoCount || 0) > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-accent-soft px-1.5 py-0.5 font-sans text-[11px] font-medium text-accent-ink">
+                            <Video className="h-3 w-3" />
+                            Video
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="px-3 py-3">
@@ -1307,7 +1494,8 @@ export function CustomerPortal({
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -1393,7 +1581,10 @@ export function CustomerPortal({
                     {n.caseId && (
                       <button
                         type="button"
-                        onClick={() => setActiveSection("my-returns")}
+                        onClick={() => {
+                          if (!n.isRead) void markNotificationsRead([n.id]);
+                          openCaseFromNotification(n.caseId!);
+                        }}
                         className="rounded-sm border border-rule-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-canvas"
                       >
                         View return
@@ -1436,7 +1627,7 @@ export function CustomerPortal({
               Category Return Windows
             </div>
             <p className="text-xs leading-5 text-ink-secondary">
-              Phones, watches, audio, tablets, and accessories follow benchmarked 7–10 day windows from delivery. Personal care &amp; hygiene items have a 7-day defect-only window.
+              Phones, watches, audio, tablets, and accessories have 7–10 day return windows from delivery. Personal care &amp; hygiene items have a 7-day defect-only window.
             </p>
           </div>
           <div className="p-5 space-y-1.5">
@@ -1449,7 +1640,7 @@ export function CustomerPortal({
           </div>
           <div className="p-5 space-y-1.5">
             <div className="text-xs font-semibold text-ink">
-              Grievance SLA &amp; Resolution
+              Support Timeline &amp; Next Steps
             </div>
             <p className="text-xs leading-5 text-ink-secondary">
               Disputes are acknowledged within 48 hours and resolved within 30 days. Electronics follow replacement-first policy (refund issued if replacement is out of stock).

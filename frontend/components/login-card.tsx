@@ -151,7 +151,7 @@ export function LoginCard({
                 }`}
               >
                 {isRetailer
-                  ? "Inspect verified invoices, perceptual duplicate matches, damage severity, and ranked recovery options in one queue."
+                  ? "Check matched invoices, duplicate photos, damage level, and best next steps in one place."
                   : "Upload your invoice and product photos once. Get transparent policy checks and browser alerts on every status update."}
               </p>
             </div>
@@ -197,7 +197,7 @@ export function LoginCard({
                     },
                     {
                       icon: Sparkles,
-                      label: "Disposition recovery ranking",
+                      label: "Best next-step ranking",
                       meta: "Repair · Resell",
                     },
                   ]
@@ -337,7 +337,7 @@ export function LoginCard({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={
-                      isRetailer ? "ops@returndesk.local" : "maya.chen@example.com"
+                      isRetailer ? "retailer1@apexstore.in" : "maya.chen@example.com"
                     }
                     className="h-11 w-full rounded-md border border-rule-strong bg-canvas pl-10 pr-3.5 text-sm text-ink transition-colors placeholder:text-ink-tertiary focus:border-rule-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-lavender/60"
                   />

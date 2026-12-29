@@ -71,20 +71,36 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
     customerId: "CUST-205",
   },
   {
-    id: "usr-ret-01",
-    email: "ops@returndesk.local",
-    password: "retailer123",
-    name: "Jordan Patel",
+    id: "usr-ret-00",
+    email: "admin@returndesk.local",
+    password: "admin123",
+    name: "Ananya Rao",
     role: "retailer",
-    title: "Bay Lead · Desk 04",
+    title: "Super Admin · ReturnDesk Platform",
   },
   {
-    id: "usr-ret-02",
-    email: "lp@returndesk.local",
+    id: "usr-ret-101",
+    email: "retailer1@apexstore.in",
     password: "retailer123",
-    name: "Hannah Brooks",
+    name: "Vikram Mehta",
     role: "retailer",
-    title: "Loss Prevention Analyst",
+    title: "Store Manager · Apex Electronics",
+  },
+  {
+    id: "usr-ret-102",
+    email: "retailer2@urbangadgets.in",
+    password: "retailer123",
+    name: "Sneha Kapoor",
+    role: "retailer",
+    title: "Store Manager · Urban Gadgets",
+  },
+  {
+    id: "usr-ret-103",
+    email: "retailer3@volttech.in",
+    password: "retailer123",
+    name: "Arjun Verma",
+    role: "retailer",
+    title: "Store Manager · VoltTech India",
   },
 ];
 
@@ -102,9 +118,10 @@ export function listPublicDemoAccounts(role: UserRole): Array<{
     ];
   }
   return [
-    { email: "admin@returndesk.local", name: "Ananya Rao", hint: "Super Admin · Platform Owner" },
-    { email: "ops@returndesk.local", name: "Jordan Patel", hint: "Bay Lead · Desk 04" },
-    { email: "lp@returndesk.local", name: "Hannah Brooks", hint: "Loss Prevention Analyst" },
+    { email: "admin@returndesk.local", name: "Ananya Rao", hint: "Super Admin · All Stores" },
+    { email: "retailer1@apexstore.in", name: "Vikram Mehta", hint: "Apex Electronics" },
+    { email: "retailer2@urbangadgets.in", name: "Sneha Kapoor", hint: "Urban Gadgets" },
+    { email: "retailer3@volttech.in", name: "Arjun Verma", hint: "VoltTech India" },
   ];
 }
 
@@ -215,6 +232,13 @@ export interface CustomerReturnSummary {
   invoiceVerification?: ReturnCase["invoiceVerification"];
   staffNote?: string | null;
   staffDecidedAt?: string | null;
+  storeName?: string | null;
+  retailerEmail?: string | null;
+  videoCount?: number;
+  videoSummary?: string | null;
+  videoRisk?: "low" | "medium" | "high" | null;
+  videoAiSuspected?: boolean;
+  videoSource?: "gemini" | "mock_fallback" | "mock_forced" | null;
 }
 
 export interface CustomerNotification {

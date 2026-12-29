@@ -20,7 +20,7 @@ export default async function RetailerLoginPage({
     <LoginCard
       role="retailer"
       title="Retailer operations sign in"
-      subtitle="Review triage queue, verified invoices, fraud signals, and disposition actions."
+      subtitle="Check return requests, matched invoices, fraud alerts, and next steps."
       redirectTo="/retailer"
       demoAccounts={listPublicDemoAccounts("retailer")}
       demoPassword="retailer123"
@@ -28,7 +28,7 @@ export default async function RetailerLoginPage({
       switchLabel="Customer sign in"
       notice={
         error === "role"
-          ? "Please sign in with a retailer staff account to access the triage queue."
+          ? "Please sign in with a retailer staff account to open the retailer portal."
           : null
       }
     />

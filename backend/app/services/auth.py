@@ -24,9 +24,10 @@ DEMO_ACCOUNTS: list[dict] = [
     {"id": "usr-cust-203", "email": "priya.nair@example.com", "password": "customer123", "name": "Priya Nair", "role": "customer", "customerId": "CUST-203"},
     {"id": "usr-cust-204", "email": "luis.ortega@example.com", "password": "customer123", "name": "Luis Ortega", "role": "customer", "customerId": "CUST-204"},
     {"id": "usr-cust-205", "email": "tyler.grant@example.com", "password": "customer123", "name": "Tyler Grant", "role": "customer", "customerId": "CUST-205"},
-    {"id": "usr-ret-00", "email": "admin@returndesk.local", "password": "admin123", "name": "Ananya Rao", "role": "retailer", "title": "Super Admin · Platform Owner", "isSuperAdmin": True},
-    {"id": "usr-ret-01", "email": "ops@returndesk.local", "password": "retailer123", "name": "Jordan Patel", "role": "retailer", "title": "Bay Lead · Desk 04", "isSuperAdmin": False},
-    {"id": "usr-ret-02", "email": "lp@returndesk.local", "password": "retailer123", "name": "Hannah Brooks", "role": "retailer", "title": "Loss Prevention Analyst", "isSuperAdmin": False},
+    {"id": "usr-ret-00", "email": "admin@returndesk.local", "password": "admin123", "name": "Ananya Rao", "role": "retailer", "title": "Super Admin · Platform Owner", "businessName": "ReturnDesk Platform", "isSuperAdmin": True},
+    {"id": "usr-ret-101", "email": "retailer1@apexstore.in", "password": "retailer123", "name": "Vikram Mehta", "role": "retailer", "title": "Store Manager · Apex Electronics", "businessName": "Apex Electronics", "isSuperAdmin": False},
+    {"id": "usr-ret-102", "email": "retailer2@urbangadgets.in", "password": "retailer123", "name": "Sneha Kapoor", "role": "retailer", "title": "Returns Lead · Urban Gadgets", "businessName": "Urban Gadgets", "isSuperAdmin": False},
+    {"id": "usr-ret-103", "email": "retailer3@volttech.in", "password": "retailer123", "name": "Arjun Verma", "role": "retailer", "title": "Ops Head · VoltTech India", "businessName": "VoltTech India", "isSuperAdmin": False},
 ]
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -256,4 +257,11 @@ def to_customer_summary(c: ReturnCase) -> dict:
         "invoiceVerification": c.invoiceVerification.model_dump() if c.invoiceVerification else None,
         "staffNote": c.staffDecision.note if c.staffDecision else None,
         "staffDecidedAt": c.staffDecision.decidedAt if c.staffDecision else None,
+        "storeName": c.storeName or (c.order.storeName if c.order else None) or "ReturnDesk Store",
+        "retailerEmail": c.retailerEmail or (c.order.retailerEmail if c.order else None),
+        "videoCount": len(c.request.videoDataUrls or []),
+        "videoSummary": c.videoAnalysis.summary if c.videoAnalysis else None,
+        "videoRisk": c.videoAnalysis.fraudRisk if c.videoAnalysis else None,
+        "videoAiSuspected": c.videoAnalysis.aiGeneratedSuspected if c.videoAnalysis else False,
+        "videoSource": c.videoAnalysis.source if c.videoAnalysis else None,
     }

@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BarChart3,
+  Bell,
   Building2,
+  CheckCheck,
   CheckCircle2,
   Clock,
   Crown,
@@ -21,6 +23,7 @@ import {
   ShieldAlert,
   Trash2,
   Unlock,
+  Video,
   X,
   XCircle,
 } from "lucide-react";
@@ -35,13 +38,14 @@ import {
   StatusBadge,
 } from "./status-badges";
 import { formatCurrency, formatShortDate, labelAction } from "@frontend/lib/format";
-import type { SessionUser } from "@backend/services/auth";
+import type { CustomerNotification, SessionUser } from "@backend/services/auth";
 import type { Action, EditLockInfo, ReturnCase } from "@backend/types";
 
 type FilterTab = "all" | "needs_review" | "held" | "auto_approved" | "rejected" | "decided";
 type RetailerSection =
   | "queue-overview"
   | "triage-table"
+  | "notifications"
   | "fraud-intelligence"
   | "fraud-recovery-summary"
   | "super-admin"
@@ -68,9 +72,79 @@ export function DashboardClient({
     title?: string | null;
   }>>([]);
   const [activeLocks, setActiveLocks] = useState<EditLockInfo[]>([]);
+  const [notifications, setNotifications] = useState<CustomerNotification[]>([]);
+  const [highlightedCaseId, setHighlightedCaseId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<RetailerSection>("triage-table");
   const [tab, setTab] = useState<FilterTab>("all");
   const [query, setQuery] = useState("");
+
+  const unreadNotifCount = useMemo(
+    () => notifications.filter((n) => !n.isRead).length,
+    [notifications]
+  );
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      const res = await fetch("/api/notifications", { cache: "no-store" });
+      if (!res.ok) return;
+      const json = (await res.json()) as { notifications?: CustomerNotification[] };
+      if (Array.isArray(json.notifications)) {
+        setNotifications(json.notifications);
+      }
+    } catch {
+      // ignore transient network errors
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadNotifications();
+    const timer = window.setInterval(() => void loadNotifications(), 4000);
+    return () => window.clearInterval(timer);
+  }, [loadNotifications]);
+
+  useEffect(() => {
+    if (!highlightedCaseId) return;
+    const scrollTimer = window.setTimeout(() => {
+      document.getElementById(`ret-row-${highlightedCaseId}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 80);
+    const clearTimer = window.setTimeout(() => setHighlightedCaseId(null), 8000);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [highlightedCaseId]);
+
+  const markNotifsRead = useCallback(async (ids?: string[]) => {
+    try {
+      const res = await fetch("/api/notifications/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ids && ids.length > 0 ? { ids } : {}),
+      });
+      if (!res.ok) return;
+      setNotifications((prev) =>
+        prev.map((n) =>
+          !ids || ids.length === 0 || ids.includes(n.id) ? { ...n, isRead: true } : n
+        )
+      );
+    } catch {
+      // ignore transient errors
+    }
+  }, []);
+
+  const highlightRequestFromNotif = useCallback(
+    (caseId: string, notifId?: string) => {
+      if (notifId) void markNotifsRead([notifId]);
+      setTab("all");
+      setQuery("");
+      setActiveSection("triage-table");
+      setHighlightedCaseId(caseId);
+    },
+    [markNotifsRead]
+  );
 
   useEffect(() => {
     if (!syncNotice) return;
@@ -201,6 +275,7 @@ export function DashboardClient({
         c.request.orderId.toLowerCase().includes(q) ||
         (c.order?.customerName || "").toLowerCase().includes(q) ||
         (c.order?.product || "").toLowerCase().includes(q) ||
+        (c.storeName || "").toLowerCase().includes(q) ||
         (c.channel || "own_store").toLowerCase().includes(q)
       );
     });
@@ -283,12 +358,22 @@ export function DashboardClient({
           },
           {
             id: "sec-table",
-            label: "Triage Queue",
+            label: "Return Queue",
             icon: <Inbox className="h-4 w-4" />,
             badge: filtered.length,
             badgeTone: "accent",
             active: activeSection === "triage-table",
             onClick: () => setActiveSection("triage-table"),
+          },
+          {
+            id: "sec-notifications",
+            label: "Notifications",
+            icon: <Bell className="h-4 w-4" />,
+            badge: unreadNotifCount > 0 ? unreadNotifCount : notifications.length,
+            badgeTone: unreadNotifCount > 0 ? "accent" : "neutral",
+            dotTone: unreadNotifCount > 0 ? "accent" : undefined,
+            active: activeSection === "notifications",
+            onClick: () => setActiveSection("notifications"),
           },
           {
             id: "sec-intelligence",
@@ -408,7 +493,7 @@ export function DashboardClient({
         ],
       },
     ],
-    [activeLocks.length, activeSection, filtered.length, fraudSummary.length, stats.total, tab, tabs, user?.isSuperAdmin]
+    [activeLocks.length, activeSection, filtered.length, fraudSummary.length, notifications.length, stats.total, tab, tabs, unreadNotifCount, user?.isSuperAdmin]
   );
 
   return (
@@ -434,13 +519,34 @@ export function DashboardClient({
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-ink">
-              Retailer triage queue
+              {user?.isSuperAdmin
+                ? "All stores return queue"
+                : user?.businessName
+                  ? `${user.businessName} · Return queue`
+                  : "Retailer return queue"}
             </h1>
             <p className="mt-1 text-sm text-ink-secondary">
-              Review flagged claims, inspect vision findings, and approve or override dispositions.
+              Check flagged returns, view photo results, and approve, reject, or change the next step.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveSection("notifications")}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors ${
+                unreadNotifCount > 0
+                  ? "border-accent bg-accent-soft text-accent-ink"
+                  : "border-rule-strong bg-surface text-ink hover:bg-canvas"
+              }`}
+            >
+              <Bell className="h-3.5 w-3.5" />
+              <span>Updates</span>
+              {unreadNotifCount > 0 && (
+                <span className="rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[10px] leading-none text-accent-on tabular-nums">
+                  {unreadNotifCount}
+                </span>
+              )}
+            </button>
             <span className="text-xs font-medium text-ink-tertiary tabular-nums">
               {stats.reviewOrHeld} awaiting review
             </span>
@@ -543,7 +649,7 @@ export function DashboardClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search case, order, customer..."
-              aria-label="Search triage queue"
+              aria-label="Search returns"
               className="h-9 w-full rounded-sm border border-rule-strong bg-surface pl-8 pr-3 text-sm text-ink focus:border-accent"
             />
           </div>
@@ -587,14 +693,20 @@ export function DashboardClient({
               <tbody className="divide-y divide-rule">
                 {filtered.map((c) => {
                   const topNet = c.recommendation.options[0]?.netValue || 0;
+                  const isHighlighted = highlightedCaseId === c.id;
                   return (
                     <tr
                       key={c.id}
+                      id={`ret-row-${c.id}`}
                       onClick={() => router.push(`/retailer/cases/${c.id}`)}
-                      className="cursor-pointer transition-colors hover:bg-canvas"
+                      className={`cursor-pointer transition-colors ${
+                        isHighlighted
+                          ? "bg-accent-soft/80 ring-2 ring-inset ring-accent"
+                          : "hover:bg-canvas"
+                      }`}
                     >
                       <td className="px-5 py-3">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Link
                             href={`/retailer/cases/${c.id}`}
                             onClick={(e) => e.stopPropagation()}
@@ -602,6 +714,11 @@ export function DashboardClient({
                           >
                             {c.id}
                           </Link>
+                          {isHighlighted && (
+                            <span className="rounded-sm bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-on">
+                              From notification
+                            </span>
+                          )}
                           {c.synthetic && (
                             <span className="rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-ink-tertiary">
                               Seed
@@ -619,16 +736,35 @@ export function DashboardClient({
                         <div className="text-sm font-medium text-ink">
                           {c.order?.customerName || c.request.customerId}
                         </div>
-                        <div className="font-mono text-xs text-ink-tertiary">
-                          {c.request.orderId}
+                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-ink-tertiary">
+                          <span>{c.request.orderId}</span>
+                          {user?.isSuperAdmin && c.storeName && (
+                            <span className="rounded-sm bg-canvas px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink-secondary">
+                              {c.storeName}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-3 py-3">
                         <div className="max-w-[210px] truncate text-sm text-ink">
                           {c.order?.product || "—"}
                         </div>
-                        <div className="text-xs text-ink-tertiary capitalize">
-                          {c.damage.damageType} · sev {c.damage.severity}/10
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-tertiary capitalize">
+                          <span>
+                            {c.damage.damageType} · sev {c.damage.severity}/10
+                          </span>
+                          {c.videoAnalysis && (
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[10px] font-semibold normal-case ${
+                                c.videoAnalysis.aiGeneratedSuspected || c.videoAnalysis.fraudRisk === "high"
+                                  ? "bg-bad-soft text-bad"
+                                  : "bg-accent-soft text-accent-ink"
+                              }`}
+                            >
+                              <Video className="h-3 w-3" />
+                              {c.videoAnalysis.aiGeneratedSuspected ? "AI video alert" : "Video"}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-3 py-3">
@@ -666,6 +802,100 @@ export function DashboardClient({
           </div>
         )}
       </section>
+      )}
+
+      {/* Retailer Notifications inbox */}
+      {activeSection === "notifications" && (
+        <section className="rounded-md border border-rule bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-accent-ink" />
+              <h2 className="text-sm font-semibold text-ink">Notifications &amp; new requests</h2>
+              {unreadNotifCount > 0 && (
+                <span className="rounded-sm bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-ink tabular-nums">
+                  {unreadNotifCount} unread
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void loadNotifications()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-rule-strong bg-surface px-2.5 text-xs font-medium text-ink-secondary hover:bg-canvas hover:text-ink"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Refresh
+              </button>
+              {unreadNotifCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void markNotifsRead()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-accent px-2.5 text-xs font-semibold text-accent-on hover:bg-accent-hover"
+                >
+                  <CheckCheck className="h-3.5 w-3.5" />
+                  Mark all read
+                </button>
+              )}
+            </div>
+          </div>
+
+          {notifications.length === 0 ? (
+            <div className="px-6 py-10 text-center text-xs text-ink-secondary">
+              No notifications yet for this store account.
+            </div>
+          ) : (
+            <ul className="divide-y divide-rule">
+              {notifications.map((n) => (
+                <li
+                  key={n.id}
+                  className={`flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-start ${
+                    n.isRead ? "bg-surface" : "bg-accent-soft/40"
+                  }`}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!n.isRead && (
+                        <span aria-label="Unread" className="h-2 w-2 shrink-0 rounded-full bg-accent-ink" />
+                      )}
+                      <span className="text-sm font-semibold text-ink">{n.title}</span>
+                      {n.caseId && (
+                        <span className="rounded-sm bg-canvas px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
+                          {n.caseId}
+                        </span>
+                      )}
+                      <span className="font-mono text-[11px] text-ink-tertiary">
+                        {formatShortDate(n.createdAt)}
+                      </span>
+                    </div>
+                    <p className="text-xs leading-5 text-ink-secondary">{n.message}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {n.caseId && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => highlightRequestFromNotif(n.caseId!, !n.isRead ? n.id : undefined)}
+                          className="rounded-sm bg-accent px-2.5 py-1 text-xs font-semibold text-accent-on hover:bg-accent-hover"
+                        >
+                          Highlight in queue
+                        </button>
+                        <Link
+                          href={`/retailer/cases/${encodeURIComponent(n.caseId)}?fromNotif=1`}
+                          onClick={() => {
+                            if (!n.isRead) void markNotifsRead([n.id]);
+                          }}
+                          className="rounded-sm border border-rule-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-canvas"
+                        >
+                          Open case
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
 
       {/* Fraud signals & disposition recovery summary */}
@@ -709,7 +939,7 @@ export function DashboardClient({
 
         <div className="flex flex-col">
           <div className="flex items-center justify-between border-b border-rule px-5 py-3">
-            <h2 className="text-sm font-semibold text-ink">Disposition recovery mix</h2>
+            <h2 className="text-sm font-semibold text-ink">Recovery by next step</h2>
             <span className="text-xs text-ink-tertiary">Active &amp; approved cases</span>
           </div>
           <ul className="divide-y divide-rule">
